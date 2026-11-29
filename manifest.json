@@ -1,0 +1,14 @@
+{
+  "name": "골학 라이트박스",
+  "short_name": "골학",
+  "description": "개·고양이·말·소 골격 용어를 그림과 라틴어 어근으로 외우는 수의 해부학 학습 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eeede9",
+  "theme_color": "#2638c4",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

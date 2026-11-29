@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2638c4">
+<meta name="description" content="개·고양이·말·소 골격 62개 용어를 그림, 라틴어 어근, 간격반복 카드와 시험으로 외우는 수의 해부학 학습 앱">
+<meta property="og:title" content="골학 라이트박스">
+<meta property="og:description" content="뼈 이름은 그림으로 외우자! 개·고양이·말·소 골격 용어 학습 앱">
+<meta property="og:image" content="og.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>골학 라이트박스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gothic+A1:wght@400;600;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study app, playful sketchbook in one ink
+   IDEA an anatomy sketchbook printed in cobalt: one blue ink on pale paper, handwritten accents like notes in a lab notebook
+   PICTURE own-drawn dog/cat/horse/cow skeletons in white on a cobalt slab that pan and zoom to the bone being learned
+   COLOUR paper #eeede9, cobalt #2638c4, white; one warm yellow #ffd84d only for the picked bone; night = deep navy paper with pale-blue ink
+   TYPE Gothic A1 (clean sans) + Nanum Pen Script / Caveat for handwritten accents and Latin
+   LAYOUT one app column up to 600px; home = blue hero, species chips, horizontal mode cards; bottom pill tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#eeede9,#0c1033);--ink:light-dark(#2638c4,#c9d2ff);--muted:light-dark(#5b66b8,#8c97d6);--card:light-dark(#f7f6f3,#121848);--line:light-dark(#2638c4,#4a58c9);--blue:#2638c4;--blue2:light-dark(#2638c4,#3446d6);--white:#ffffff;--pick:#ffd84d;--good:#7cf0b0;--bad:#ff8a7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.app{max-width:600px;margin:0 auto;padding-block:14px 120px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.hand{font-family:"Nanum Pen Script","Caveat",cursive;font-weight:400}
+h1{font:600 clamp(38px,10vw,54px)/1.02 "Gothic A1",sans-serif;letter-spacing:-.045em;margin:0}
+h1 .hand{font-size:1.35em;letter-spacing:0;display:block;text-align:right;line-height:.9}
+h2{font:600 clamp(28px,7vw,36px)/1.05 "Gothic A1",sans-serif;letter-spacing:-.04em;margin:0}
+h2 .hand{font-size:1.3em;letter-spacing:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.back{width:44px;height:44px;border:1.5px solid var(--line);background:none;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.back svg{width:20px;height:20px}
+.pill{border:0;border-radius:999px;padding:12px 22px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;transition:transform .12s}
+.pill:active,.mode:active{transform:scale(.97)}
+.pill.dark{background:var(--blue2);color:#fff}
+.pill.ghost{background:none;border:1.5px solid var(--line)}
+.sub{color:var(--muted);margin:6px 0 18px;font-size:15px}
+.hero{background:var(--blue);color:#fff;border-radius:34px;padding:26px 22px 20px;position:relative;overflow:hidden}
+.hero .hi{font-size:13px;opacity:.85;margin:0 0 14px;display:flex;justify-content:space-between}
+.hero h1{color:#fff}
+.hero .hi{align-items:center;gap:10px;min-height:36px}
+.hero .lg{border:1.5px solid #ffffffb0;background:none;color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.hero .who{display:flex;align-items:center;gap:8px}
+.hero .who img{width:26px;height:26px;border-radius:50%;border:1.5px solid #fff}
+.hero .sk{height:150px;margin:6px -10px 4px;position:relative}
+.hero .sk svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .row{display:flex;align-items:end;justify-content:space-between;gap:16px}
+.hero .pr{flex:1;font-size:14px}
+.hero .pr b{font:400 34px/1 "Nanum Pen Script",cursive;display:block}
+.track{height:6px;border-radius:5px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;margin-top:8px}
+.track i{display:block;height:100%;background:currentColor;border-radius:5px;transition:width .6s}
+.go{width:58px;height:58px;border-radius:50%;border:0;background:#fff;color:var(--blue);display:grid;place-items:center;cursor:pointer;flex:none}
+.go svg{width:24px;height:24px}
+.big{font:400 76px/1 "Nanum Pen Script",cursive;color:var(--ink);margin:6px 0 10px}
+.big sup{font-size:.5em;vertical-align:top}
+.lbl{font-weight:600;font-size:15px;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.lbl span{font-weight:400;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:none;border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;cursor:pointer;min-height:42px;transition:background .2s,color .2s}
+.chip[aria-pressed=true]{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:24px;padding:16px 14px 14px;cursor:pointer;text-align:left;color:var(--ink);min-height:170px;transition:transform .12s}
+.mode h3{font:600 19px/1.1 "Gothic A1",sans-serif;letter-spacing:-.03em;margin:0}
+.mode h3 .hand{display:block;font-size:28px;letter-spacing:0;line-height:1;margin-top:2px}
+.mode p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+.mode .doodle{height:40px}
+.mode .doodle svg{height:100%;width:auto}
+.mode .foot{display:none}
+.mode.solid{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.mode.solid p{color:#dfe4ff}
+.slab{position:relative;background:var(--blue);border-radius:26px;overflow:hidden;aspect-ratio:820/500}
+.slab>svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .25s}
+.slab .tagl{position:absolute;left:12px;top:12px;background:#ffffff26;color:#fff;font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px}
+.slab .tagr{right:12px;left:auto}
+.myph{position:absolute;right:12px;bottom:12px;width:30%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:2px solid #fff;cursor:zoom-in;transition:width .35s}
+.myph.big{width:72%}
+.stage{position:relative;margin-top:8px}
+.ghostc{position:absolute;inset:0;border-radius:30px;border:1.5px solid var(--line);background:var(--card)}
+.gc1{transform:translateY(10px) scale(.96);opacity:.7}.gc2{transform:translateY(20px) scale(.92);opacity:.4}
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:8px;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;touch-action:pan-y;user-select:none}
+.card.noanim{transition:none}
+.flip{perspective:1400px}
+.inner{display:grid;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.inner.on{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:16px 14px 12px;background:var(--card);border-radius:0 0 24px 24px}
+.bface{transform:rotateY(180deg)}
+.front{display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer}
+.q{font:600 25px/1.2 "Gothic A1",sans-serif;letter-spacing:-.03em}
+.hint{color:var(--muted);font-size:15px}
+.tap{font:400 24px "Nanum Pen Script",cursive;margin-top:4px}
+.ko{font:600 clamp(30px,7vw,36px)/1.05 "Gothic A1",sans-serif;letter-spacing:-.04em;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.ko small{font-weight:400;font-size:15px;color:var(--muted);letter-spacing:0}
+.la{font:600 30px/1.1 "Caveat",cursive;margin-top:4px}
+.en{color:var(--muted);font-size:15px}
+.roots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.root{border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-size:14px;line-height:1.35}
+.root b{font:600 22px/1.1 "Caveat",cursive;display:block}
+.story{margin:0 0 8px;font-size:15.5px}
+.fact{margin:0 0 8px;font-size:14.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
+.cmp{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:13px}
+.cmp span{border:1.5px solid var(--line);border-radius:999px;padding:3px 10px}
+.cmp span.me{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tools label,.tools button{font-weight:600;font-size:13px;border:1.5px solid var(--line);background:none;border-radius:999px;padding:7px 13px;cursor:pointer}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
+.rate button{min-height:58px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:16px;cursor:pointer;transition:transform .12s,opacity .2s;background:none;line-height:1.15}
+.rate button:active{transform:scale(.95)}
+.rate small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.r2{background:var(--blue2)!important;color:#fff;border-color:var(--blue2)!important}
+.r1{background:color-mix(in srgb,var(--blue) 12%,transparent)!important}
+.rate[aria-disabled=true] button{opacity:.3;pointer-events:none}
+.keys{text-align:center;color:var(--muted);font-size:13px;margin-top:12px}
+.out-l{transform:translateX(-130%) rotate(-14deg);opacity:0}
+.out-r{transform:translateX(130%) rotate(14deg);opacity:0}
+.out-d{transform:translateX(-110%) rotate(-6deg) scale(.95);opacity:0}
+.in{transform:translateX(60%) rotate(6deg) scale(.95);opacity:0}
+.b line{stroke:#fff;stroke-linecap:round}
+.b path,.b circle,.b rect,.b ellipse{fill:#fff}
+.b .ln{fill:none!important;stroke:#fff}
+.b .cart{fill:none!important;stroke:#b7c2ff;stroke-linecap:round}
+.b .hole{fill:var(--blue)!important}
+.b .ring{fill:var(--blue)!important;stroke:#fff;stroke-width:1.6}
+.b .lig{fill:#fff!important;opacity:.3}
+.b .hit{fill:transparent!important;stroke:none}
+.b .jr{fill:none!important;stroke:#fff;stroke-width:2;stroke-dasharray:3 2.5;opacity:0;transition:opacity .3s}
+svg.joints .b .jr{opacity:.8}
+.b{transition:opacity .4s}
+svg.focus .b{opacity:.2}
+svg.focus .b.on,svg.focus .b.pick,svg.focus .b.good,svg.focus .b.bad{opacity:1}
+.b.on .lig{opacity:.9}
+.b.on .jr{opacity:1;stroke-width:3.2;stroke-dasharray:none}
+.b.on{animation:pulse 1.6s ease-in-out infinite}
+.b.pick line,.b.pick .ln{stroke:var(--pick)}.b.pick path,.b.pick circle,.b.pick rect,.b.pick ellipse{fill:var(--pick)}.b.pick .jr{stroke:var(--pick);opacity:1;stroke-dasharray:none;stroke-width:3.5}
+.b.good line,.b.good .ln{stroke:var(--good)}.b.good path,.b.good circle,.b.good rect,.b.good ellipse{fill:var(--good)}.b.good .jr{stroke:var(--good);opacity:1;stroke-dasharray:none;stroke-width:3}
+.b.bad line,.b.bad .ln{stroke:var(--bad)}.b.bad path,.b.bad circle,.b.bad rect,.b.bad ellipse{fill:var(--bad)}.b.bad .jr{stroke:var(--bad);opacity:1;stroke-dasharray:none;stroke-width:3}
+@keyframes pulse{50%{filter:drop-shadow(0 0 6px #fff)}}
+.tapme .b{cursor:pointer}
+.tapme{aspect-ratio:820/560}
+.zoom{display:flex;gap:6px;overflow-x:auto;padding:10px 4px 2px;scrollbar-width:none}
+.zoom button{flex:none;border:1.5px solid var(--line);background:none;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.zoom button[aria-pressed=true]{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.pickbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px;flex-wrap:wrap}
+.pickbar span{font-size:14.5px;color:var(--muted);flex:1 1 180px}
+.pickbar .pill:disabled{opacity:.3;cursor:default}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:8px}
+.qhead{padding:12px 10px 12px;display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap}
+.qterm{font:600 26px/1.15 "Gothic A1",sans-serif;letter-spacing:-.03em}
+.qterm i{display:block;font:600 26px "Caveat",cursive;font-style:normal;margin-top:2px;letter-spacing:0}
+.meta{font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
+.fb{padding:12px 10px 10px;font-size:15px;min-height:48px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opts{display:grid;gap:8px;padding:12px 4px 4px}
+.opt{border:1.5px solid var(--line);background:none;border-radius:20px;padding:13px 16px;text-align:left;font-weight:600;font-size:16px;cursor:pointer;min-height:52px;transition:transform .12s,background .2s}
+.opt:active{transform:scale(.98)}
+.opt.sel{background:var(--blue2);color:#fff}
+.opt i{font:600 23px "Caveat",cursive;font-style:normal}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 12px}
+.dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line)}
+.dots i.d{background:var(--ink)}.dots i.c{background:var(--ink);width:22px;border-radius:5px}
+.setup,.res{background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:22px;margin-bottom:14px}
+.rev{display:grid;gap:8px;margin-top:10px}
+.rv{border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14.5px}
+.rv b{display:block;font-size:15.5px;margin-bottom:2px}
+.rv .w{color:light-dark(#c0392b,#ff8a7a)}.rv .k{color:light-dark(#178a52,#7cf0b0)}
+.search{width:100%;font:16px "Gothic A1",sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:12px 18px;margin:10px 0 6px}
+.term{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.term .t1{font-weight:600}
+.term .t2{font:600 22px "Caveat",cursive}
+.term .sp{font-size:12px;color:var(--muted);white-space:nowrap}
+.lv{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;border:1.5px solid var(--line)}
+.view.anim{animation:vin .3s ease}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:center;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px;z-index:10}
+.tabbar button{flex:1;border:0;background:none;border-radius:999px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px}
+.tabbar button svg{width:21px;height:21px;flex:none}
+.tabbar button span{display:none}
+.tabbar button[aria-current=true]{background:var(--blue2);color:#fff;flex:2.2}
+.tabbar button[aria-current=true] span{display:inline}
+footer{margin-top:30px;color:var(--muted);font-size:13px}
+@media(max-width:420px){.hero{padding:22px 18px 18px}.face{padding:14px 12px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+{
+/* ================= species geometry (hand-made schematic, 820x500) ================= */
+const SP={
+d:{name:'개',g:494,vh:13,w:12,foot:'paw',ulna:1,fib:1,
+ skull:'M202 110Q198 84 166 86Q124 90 98 118L62 138Q56 148 66 152L120 150Q162 154 192 148Q210 138 202 110Z',
+ maxilla:'M62 138L98 120L124 124L134 148L120 150L66 152Q56 148 62 138Z',
+ mandible:'M66 156L140 155Q176 158 186 148L196 168Q172 178 140 168L72 163Z',ramus:'M170 156Q180 154 186 148L196 168Q186 172 176 172Z',
+ orbit:[152,116,12.5],zyg:'M134 136Q160 145 190 132',ao:[204,136],neck:[206,150,242,162,272,196,300,210],
+ th:{n:13,x0:306,x1:460,y0:218,y1:218,hmax:36,hmin:10},lu:{n:7,x0:480,x1:567,y:218},sa:{x0:584,x1:628,y:218},
+ tail:{cp:[634,220,700,224,760,200,764,118],n:20,r0:6.5},st:{a:[292,372],b:[420,378],n:8,sN:9},
+ A:[300,210],B:[368,203],S:[290,300],E:[325,386],O:[340,372],K:[300,456],F:[291,480],
+ T:[584,206],H:[622,268],I:[668,262],Pu:[636,288],Ob:[646,272],St:[592,356],Hk:[640,436],Cc:[657,421],Fh:[631,480]},
+c:{name:'고양이',g:488,vh:12,w:10,foot:'paw',ulna:1,fib:1,
+ skull:'M196 112Q192 78 155 80Q118 84 106 110L92 126Q88 140 100 142L150 146Q186 146 196 112Z',
+ maxilla:'M92 126L110 112L128 118L136 142L100 142Q88 140 92 126Z',
+ mandible:'M98 148L150 148Q178 150 186 140L192 158Q170 166 146 160L102 154Z',ramus:'M170 148Q180 146 186 140L192 158Q184 162 174 162Z',
+ orbit:[150,108,15],zyg:'M128 128Q156 136 186 124',ao:[198,130],neck:[200,138,232,156,262,196,292,214],
+ th:{n:13,x0:298,x1:450,y0:222,y1:222,hmax:22,hmin:8},lu:{n:7,x0:466,x1:574,y:220},sa:{x0:588,x1:622,y:220},
+ tail:{cp:[628,222,710,240,780,222,800,140],n:22,r0:5.5},st:{a:[290,362],b:[410,370],n:8,sN:9},
+ A:[292,214],B:[352,208],S:[282,298],E:[320,378],O:[334,366],K:[300,450],F:[295,474],
+ T:[588,208],H:[624,262],I:[664,258],Pu:[636,282],Ob:[646,267],St:[600,350],Hk:[652,430],Cc:[668,414],Fh:[641,474]},
+h:{name:'말',g:466,vh:16,w:14,foot:'hoof',ulna:.32,fib:.45,
+ skull:'M176 40Q196 46 196 72L190 100Q176 110 160 112L92 166Q74 174 66 166Q60 156 72 146L146 62Q158 42 176 40Z',
+ maxilla:'M104 120L146 86L162 110L92 166Q74 174 66 166Q60 156 72 146Z',
+ mandible:'M80 172L150 124L172 112Q196 106 200 124L198 142Q184 148 166 140L92 180Z',ramus:'M176 110Q196 106 200 124L198 142Q188 146 178 142Z',
+ orbit:[168,70,11],zyg:'M150 88Q172 94 194 84',ao:[203,62],neck:[208,64,240,74,272,140,302,172],
+ nuchal:'M204 54Q262 62 318 122L304 162Q262 108 208 72Z',
+ th:{n:18,x0:308,x1:520,y0:180,y1:190,hmax:62,hmin:14},lu:{n:6,x0:533,x1:600,y:190},sa:{x0:614,x1:672,y:186},
+ tail:{cp:[678,190,706,200,712,260,716,320],n:18,r0:6},st:{a:[300,352],b:[432,372],n:7,sN:8},
+ A:[316,148],B:[372,152],S:[296,250],E:[322,330],O:[340,316],K:[316,392],F:[312,434],
+ T:[612,170],H:[652,240],I:[702,222],Pu:[666,258],Ob:[678,246],St:[628,330],Hk:[668,392],Cc:[686,374],Fh:[660,434]},
+b:{name:'소',g:466,vh:16,w:14,foot:'cloven',ulna:.85,fib:.12,
+ skull:'M188 150Q212 158 206 186L196 210L150 290Q140 304 126 300Q114 294 118 280L150 186Q160 154 188 150Z',
+ maxilla:'M130 246L160 200L182 214L150 290Q140 304 126 300Q114 294 118 280Z',
+ mandible:'M112 302L152 232Q176 198 204 206L210 222Q196 228 186 242L128 306Z',ramus:'M186 206Q198 202 206 206L210 222Q198 228 190 236Z',
+ orbit:[186,176,12],zyg:'M168 198Q188 200 206 192',ao:[210,156],neck:[214,152,244,152,272,170,302,178],
+ nuchal:'M210 150Q264 140 322 134L320 160Q262 162 212 168Z',
+ th:{n:13,x0:308,x1:520,y0:178,y1:178,hmax:44,hmin:16},lu:{n:6,x0:534,x1:610,y:178},sa:{x0:624,x1:682,y:176},
+ tail:{cp:[688,176,716,182,722,280,724,400],n:18,r0:6},st:{a:[302,366],b:[442,380],n:7,sN:8},
+ A:[318,166],B:[380,164],S:[300,262],E:[332,342],O:[350,330],K:[318,404],F:[316,436],
+ T:[628,168],H:[662,236],I:[714,192],Pu:[678,252],Ob:[692,226],St:[640,330],Hk:[692,384],Cc:[708,368],Fh:[686,436]}
+};
+const SPK=['d','c','h','b'];
+
+/* ================= terms ================= */
+const T=[
+{id:'skull',c:'b',ko:'머리뼈',k2:'두개골',en:'Skull',la:'Cranium',g:['skull','maxilla','mandible','ramus','orbit','zyg'],a:'머리',r:[['kranion','그리스어 · 머리뼈']],s:'kranion → cranium. 두개(頭蓋)는 "머리를 덮는 뚜껑"이에요.',x:'개는 머리 모양에 따라 장두형(콜리)·중두형(비글)·단두형(퍼그)으로 나눠요.',xs:{c:'고양이는 주둥이가 짧고 눈확이 커서 둥근 머리예요.',h:'말은 얼굴(코·턱) 부분이 매우 길어요.',b:'소는 이마가 넓고 평평하며 뿔돌기가 있어요.'}},
+{id:'orbit',c:'b',ko:'눈확',k2:'안와',en:'Orbit',la:'Orbita',g:['orbit'],a:'머리',r:[['orbita','라틴어 · 바퀴 자국, 둥근 궤도']],s:'눈알이 들어앉는 둥근 "궤도". 행성 궤도(orbit)와 같은 말이에요.',x:'개·고양이는 뒤쪽이 인대로 닫힌 "열린 눈확", 말·소는 뼈로 완전히 둘러싸인 "닫힌 눈확"이에요.'},
+{id:'zyg',c:'b',ko:'광대활',k2:'관골궁',en:'Zygomatic arch',la:'Arcus zygomaticus',g:['zyg'],a:'머리',r:[['zygon','그리스어 · 멍에'],['arcus','라틴어 · 활']],s:'얼굴 옆을 가로질러 두 뼈를 "멍에"처럼 잇는 활 모양 다리.',x:'광대뼈와 관자뼈가 만나 생기며, 안쪽으로 씹기근이 붙어요.'},
+{id:'maxilla',c:'b',ko:'위턱뼈',k2:'상악골',en:'Maxilla',la:'Maxilla',g:['maxilla'],a:'머리',r:[['maxilla','라틴어 · 턱(뼈)'],['mala','라틴어 · 뺨']],s:'mala(뺨)에서 온 말. 얼굴 앞쪽 위턱의 큰 뼈예요.',x:'위턱 송곳니·어금니가 박혀 있어요.',xs:{d:'개의 위턱 넷째 작은어금니는 크고 강한 "열육치"예요.',b:'소는 위턱 앞니가 없고 단단한 치아판(dental pad)이 대신해요.'}},
+{id:'mandible',c:'b',ko:'아래턱뼈',k2:'하악골',en:'Mandible',la:'Mandibula',g:['mandible','ramus'],a:'머리',r:[['mandere','라틴어 · 씹다'],['-bula','도구']],s:'"씹는 도구". 머리뼈에서 유일하게 크게 움직이는 뼈예요.',x:'개·고양이·소는 좌우 아래턱뼈가 가운데에서 완전히 붙지 않고, 말은 어릴 때 붙어 하나가 돼요.'},
+{id:'ramus',c:'b',ko:'아래턱뼈가지',k2:'하악지',en:'Ramus of mandible',la:'Ramus mandibulae',g:['ramus'],a:'머리',r:[['ramus','라틴어 · 나뭇가지']],s:'아래턱뼈 몸통에서 위로 솟은 "가지". 위 끝이 머리뼈와 턱관절을 이뤄요.',x:'가지 바깥면엔 깨물근, 안쪽엔 관자근이 붙어 씹는 힘을 내요.'},
+{id:'nuchal',c:'b',sp:'hb',ko:'목덜미인대',k2:'항인대',en:'Ligamentum nuchae',la:'Ligamentum nuchae',g:['nuchal'],a:'목',r:[['ligare','라틴어 · 묶다'],['nucha','중세 라틴어 · 목덜미']],s:'뼈는 아니지만 슬라이드에 나오는 구조. 무거운 머리를 고무줄처럼 받쳐줘요.',x:'말·소처럼 머리가 무거운 동물에서 크게 발달해요. 개는 가는 끈 모양만 있고 고양이는 없어요.'},
+{id:'cervical',c:'b',ko:'목뼈',k2:'경추',en:'Cervical vertebrae',la:'Vertebrae cervicales',g:['cervical'],a:'척주',n:{d:'7',c:'7',h:'7',b:'7'},r:[['cervix','라틴어 · 목'],['vertere','라틴어 · 돌리다 → vertebra']],s:'cervix(목) + vertebra(돌리는 뼈). 자궁"경부"도 같은 cervix예요.',x:'거의 모든 포유류가 목뼈 7개. 1번은 고리뼈(atlas), 2번은 중쇠뼈(axis)예요.'},
+{id:'thoracic',c:'b',ko:'등뼈',k2:'흉추',en:'Thoracic vertebrae',la:'Vertebrae thoracicae',g:['thoracic'],a:'척주',n:{d:'13',c:'13',h:'18',b:'13'},r:[['thorax','그리스어 · 가슴, 흉갑']],s:'갑옷 가슴판(thorax)을 받치는 척추. 갈비뼈와 하나씩 관절해요.',x:'앞쪽 등뼈의 가시돌기가 길어 "기갑(withers)"을 만들어요.',xs:{h:'말은 18개로 가장 많아요. 기갑이 높게 솟아 있어요.'}},
+{id:'lumbar',c:'b',ko:'허리뼈',k2:'요추',en:'Lumbar vertebrae',la:'Vertebrae lumbales',g:['lumbar'],a:'척주',n:{d:'7',c:'7',h:'6',b:'6'},r:[['lumbus','라틴어 · 허리']],s:'lumbus(허리). 요통 lumbago도 같은 뿌리예요.',x:'가로돌기가 옆으로 길게 뻗어 허리 근육이 붙어요.'},
+{id:'sacrum',c:'b',ko:'엉치뼈',k2:'천골',en:'Sacrum',la:'Os sacrum',g:['sacrum'],a:'척주',n:{d:'3 융합',c:'3 융합',h:'5 융합',b:'5 융합'},r:[['os','라틴어 · 뼈'],['sacrum','라틴어 · 신성한']],s:'"신성한 뼈". 제물로 바치던 부위라는 설, 크고 튼튼해서라는 설이 있어요.',x:'여러 엉치뼈가 하나로 붙어 볼기뼈와 엉치엉덩관절을 이뤄요.'},
+{id:'caudal',c:'b',ko:'꼬리뼈',k2:'미추',en:'Caudal (coccygeal) vertebrae',la:'Vertebrae caudales',g:['caudal'],a:'척주',n:{d:'6~23',c:'18~24',h:'15~21',b:'18~20'},r:[['cauda','라틴어 · 꼬리'],['kokkyx','그리스어 · 뻐꾸기']],s:'동물은 cauda(꼬리)를 써서 caudal, 사람은 coccyx(뻐꾸기 부리 모양)라고 해요.',x:'개수가 가장 들쭉날쭉한 척추예요.'},
+{id:'ribs',c:'b',ko:'갈비뼈',k2:'늑골',en:'Ribs',la:'Costae',g:['ribs','cart'],a:'가슴',n:{d:'13쌍',c:'13쌍',h:'18쌍',b:'13쌍'},r:[['costa','라틴어 · 갈비, 옆구리']],s:'costa → 늑간(intercostal), 갈비연골(costal cartilage).',x:'복장뼈에 닿는 참갈비와 닿지 않는 거짓갈비로 나눠요. 갈비뼈 쌍 수 = 등뼈 수.',xs:{d:'참갈비 9쌍 + 거짓갈비 4쌍, 13번은 떠있는갈비.',c:'참갈비 9쌍 + 거짓갈비 4쌍.',h:'참갈비 8쌍 + 거짓갈비 10쌍.',b:'참갈비 8쌍 + 거짓갈비 5쌍.'}},
+{id:'cart',c:'b',ko:'갈비연골',k2:'늑연골',en:'Costal cartilage',la:'Cartilago costalis',g:['cart'],a:'가슴',r:[['costa','라틴어 · 갈비'],['cartilago','라틴어 · 연골']],s:'갈비뼈 아래 끝의 연골. 숨 쉴 때 가슴이 늘어나게 해줘요.',x:'거짓갈비의 연골은 앞 연골에 차례로 붙어 "갈비활(costal arch)"을 만들어요.'},
+{id:'sternum',c:'b',ko:'복장뼈',k2:'흉골',en:'Sternum',la:'Sternum',g:['sternum','manub','xiph'],a:'가슴',n:{d:'분절 8',c:'분절 8',h:'분절 7',b:'분절 7'},r:[['sternon','그리스어 · 앞가슴']],s:'가슴 아래 한가운데를 받치는 뼈. 분절(sternebrae)이 줄지어 있어요.',x:'앞은 복장뼈자루, 뒤 끝은 칼돌기예요.'},
+{id:'manub',c:'b',ko:'복장뼈자루',k2:'흉골병',en:'Manubrium',la:'Manubrium sterni',g:['manub'],a:'가슴',r:[['manubrium','라틴어 · 손잡이']],s:'복장뼈 맨 앞(머리쪽) 분절. 칼의 손잡이에 해당해요.',x:'첫 번째 갈비뼈가 여기에 붙어요.'},
+{id:'xiph',c:'b',ko:'칼돌기',k2:'검상돌기',en:'Xiphoid process',la:'Processus xiphoideus',g:['xiph'],a:'가슴',r:[['xiphos','그리스어 · 칼'],['eidos','그리스어 · 모양']],s:'복장뼈 맨 뒤 칼끝. 자루-몸통-칼끝으로 복장뼈 전체가 칼 모양이에요.',x:'끝에 칼돌기연골이 붙고, 배 정중선 수술의 기준점이 돼요.'},
+{id:'scapula',c:'b',ko:'어깨뼈',k2:'견갑골',en:'Scapula',la:'Scapula',g:['scapula'],a:'앞다리',r:[['scapula','라틴어 · 어깨'],['skaptein','그리스어 · 파다 (삽)']],s:'삽처럼 넓적한 뼈. 가운데에 어깨뼈가시가 솟아 있어요.',x:'개·고양이·말·소 모두 빗장뼈가 없거나 흔적뿐이라 어깨뼈가 근육으로만 몸통에 붙어요.'},
+{id:'humerus',c:'b',ko:'위팔뼈',k2:'상완골',en:'Humerus',la:'Humerus',g:['humerus'],a:'앞다리',r:[['umerus','라틴어 · 어깨']],s:'원래 "어깨"라는 뜻. 어깨관절에서 팔꿈치까지의 긴뼈예요.',x:'위쪽 바깥에 큰결절이 있고, 아래 끝은 노뼈·자뼈와 팔꿉관절을 이뤄요.'},
+{id:'radius',c:'b',ko:'노뼈',k2:'요골',en:'Radius',la:'Radius',g:['radius'],a:'앞다리',r:[['radius','라틴어 · 바퀴살, 막대']],s:'바퀴살처럼 곧은 막대. 앞다리에서 체중을 주로 받아요.',x:'노뼈는 앞쪽(머리쪽), 자뼈는 뒤쪽에 놓여요.'},
+{id:'ulna',c:'b',ko:'자뼈',k2:'척골',en:'Ulna',la:'Ulna',g:['ulna','olec'],a:'앞다리',r:[['ulna','라틴어 · 팔꿈치, 아래팔']],s:'"자"처럼 곧은 뼈. 위 끝이 팔꿈치머리로 튀어나와요.',x:'개·고양이는 자뼈가 앞발목까지 온전히 이어져요.',xs:{h:'말은 자뼈 아래쪽이 퇴화해 노뼈에 붙어 있어요.',b:'소는 자뼈가 노뼈와 붙어 있어요.'}},
+{id:'olec',c:'b',ko:'팔꿈치머리',k2:'주두',en:'Olecranon process',la:'Olecranon',g:['olec'],a:'앞다리',r:[['olene','그리스어 · 팔꿈치'],['kranion','그리스어 · 머리']],s:'"팔꿈치의 머리". 자뼈 위 끝이 뒤로 튀어나온 부분.',x:'위팔세갈래근이 붙어 팔꿉관절을 펴요. 몸 밖에서 쉽게 만져져요.'},
+{id:'carpus',c:'b',ko:'앞발목뼈',k2:'수근골',en:'Carpal bones',la:'Ossa carpi',g:['carpus','acc'],a:'앞다리',n:{d:'7',c:'7',h:'7~8',b:'6'},r:[['karpos','그리스어 · 손목']],s:'karpos(손목) → carpus. 사람의 손목뼈예요.',x:'두 줄로 배열된 작은 뼈 묶음이에요.',xs:{h:'말·소는 이 부위를 "무릎(knee)"이라 부르지만 사람의 손목에 해당해요.',b:'말·소는 이 부위를 "무릎(knee)"이라 부르지만 사람의 손목에 해당해요.'}},
+{id:'acc',c:'b',ko:'덧앞발목뼈',k2:'부수근골',en:'Accessory carpal bone',la:'Os carpi accessorium',g:['acc'],a:'앞다리',r:[['accessorius','라틴어 · 덧붙은'],['karpos','그리스어 · 손목']],s:'앞발목 뒤쪽으로 튀어나온 덧뼈.',x:'앞발목굽힘근이 붙는 지렛대 역할을 해요.'},
+{id:'mc',c:'b',ko:'앞발허리뼈',k2:'중수골',en:'Metacarpal bones',la:'Ossa metacarpalia',g:['mc','splint'],a:'앞다리',n:{d:'5',c:'5',h:'3 (2·3·4번)',b:'3·4번 융합'},r:[['meta','그리스어 · ~ 다음, 넘어서'],['karpos','그리스어 · 손목']],s:'"손목 다음 뼈". 사람에서는 손허리뼈예요.',x:'동물마다 개수 차이가 커서 시험에 자주 나와요.',xs:{d:'1번은 짧고 며느리발톱 쪽이에요.',h:'3번이 대롱뼈, 2·4번은 가는 부목뼈예요.',b:'3·4번이 붙어 하나의 대롱뼈가 되고 5번은 흔적이에요.'}},
+{id:'cannon',c:'b',sp:'hb',ko:'대롱뼈',k2:'3번 앞발허리뼈',en:'Cannon bone',la:'Os metacarpale III',g:['mc'],a:'앞다리',r:[['cannon','영어 · 포신 (관 모양)'],['meta + karpos','손목 다음 뼈']],s:'대포 포신처럼 곧은 관 모양 뼈.',x:'말은 3번 하나가 체중을 다 받아요.',xs:{b:'소는 3·4번 앞발허리뼈가 붙어 하나의 대롱뼈가 돼요(가운데 홈이 흔적).'}},
+{id:'splint',c:'b',sp:'h',ko:'부목뼈',k2:'2·4번 앞발허리뼈',en:'Splint bones',la:'Ossa metacarpalia II et IV',g:['splint','mtsplint'],a:'앞다리',r:[['splint','영어 · 부목'],['meta + karpos','손목 다음 뼈']],s:'대롱뼈 양옆에 붙은 2번(안쪽)·4번(바깥쪽). 부목처럼 가늘어요.',x:'아래 끝이 단추처럼 끝나며 골절·골류(splints)가 잘 생겨요.'},
+{id:'phal',c:'b',ko:'발가락뼈',k2:'지골',en:'Phalanges',la:'Phalanges',g:['p1f','p2f','p3f','p1h','p2h','p3h'],a:'발끝',n:{d:'5발가락 × 3마디',c:'5발가락 × 3마디',h:'1발가락 × 3마디',b:'2발가락 × 3마디'},r:[['phalanx','그리스어 · 전투 대열']],s:'병사들이 줄지어 선 대열처럼 마디가 한 줄로 이어져요.',x:'첫마디·중간마디·끝마디 순서. 1번 발가락은 2마디예요.',xs:{d:'개·고양이는 발가락으로 서는 지행(digitigrade) 동물.',c:'개·고양이는 발가락으로 서는 지행(digitigrade) 동물.',h:'말·소는 발굽 끝으로 서는 제행(unguligrade) 동물.',b:'말·소는 발굽 끝으로 서는 제행(unguligrade) 동물.'}},
+{id:'p1',c:'b',ko:'첫마디뼈',k2:'기절골',en:'Proximal phalanx',la:'Phalanx proximalis',g:['p1f','p1h'],a:'발끝',r:[['proximus','라틴어 · 가장 가까운'],['phalanx','대열']],s:'몸통에 가장 가까운 마디.',x:'발허리뼈와 관절해요.',xs:{h:'말에서는 "긴발목뼈(long pastern bone)"라고도 해요.'}},
+{id:'p2',c:'b',ko:'중간마디뼈',k2:'중절골',en:'Middle phalanx',la:'Phalanx media',g:['p2f','p2h'],a:'발끝',r:[['medius','라틴어 · 가운데'],['phalanx','대열']],s:'첫마디와 끝마디 사이의 마디.',x:'1번 발가락에는 없어요.',xs:{h:'말에서는 "짧은발목뼈(short pastern bone)"라고도 해요.'}},
+{id:'p3',c:'b',ko:'끝마디뼈',k2:'말절골',en:'Distal phalanx',la:'Phalanx distalis',g:['p3f','p3h'],a:'발끝',r:[['distare','라틴어 · 떨어져 있다'],['phalanx','대열']],s:'몸통에서 가장 먼 마디. 발톱이나 발굽이 덮어요.',x:'개·고양이는 발톱을 받치는 갈고리 모양이에요.',xs:{c:'고양이는 끝마디뼈를 세워 발톱을 넣었다 뺐다 해요.',h:'말에서는 발굽 속에 있어 "발굽뼈(coffin bone)"라 불러요.',b:'소도 발굽 속에 있는 발굽뼈예요.'}},
+{id:'pses',c:'b',ko:'몸쪽종자뼈',k2:'근위종자골',en:'Proximal sesamoid bones',la:'Ossa sesamoidea proximalia',g:['pses','psesh'],a:'발끝',r:[['sesamon','그리스어 · 참깨'],['eidos','모양']],s:'참깨처럼 작은 뼈. 힘줄 속에 박혀 도르래 역할을 해요.',x:'발허리발가락관절 뒤쪽에 쌍으로 있어요.'},
+{id:'dses',c:'b',sp:'hb',ko:'먼쪽종자뼈',k2:'원위종자골',en:'Distal sesamoid bone',la:'Os sesamoideum distale',g:['dses','dsesh'],a:'발끝',r:[['sesamon','그리스어 · 참깨'],['distare','떨어져 있다']],s:'중간마디뼈와 끝마디뼈 사이 뒤쪽의 작은 뼈.',x:'깊은손가락굽힘근 힘줄이 이 위를 미끄러져 지나가요.',xs:{h:'말에서는 배(navis) 모양이라 "주상골(navicular bone)". 주상골증의 그 뼈예요.'}},
+{id:'coxae',c:'b',ko:'볼기뼈',k2:'관골',en:'Hip bone (pelvis)',la:'Os coxae',g:['ilium','crest','tc','ischium','it','pubis','obt'],a:'뒷다리',r:[['coxa','라틴어 · 엉덩이']],s:'엉덩뼈·궁둥뼈·두덩뼈 세 뼈가 붙어 하나가 돼요.',x:'좌우 볼기뼈 + 엉치뼈 + 앞쪽 꼬리뼈 = 골반.'},
+{id:'ilium',c:'b',ko:'엉덩뼈',k2:'장골',en:'Ilium',la:'Os ilium',g:['ilium','crest','tc'],a:'뒷다리',r:[['ilia','라틴어 · 옆구리, 허리']],s:'볼기뼈 중 가장 앞쪽의 넓은 날개. 엉치뼈와 관절해요.',x:'볼기뼈의 세 뼈 중 가장 커요.'},
+{id:'crest',c:'b',sp:'dc',ko:'엉덩뼈능선',k2:'장골릉',en:'Iliac crest',la:'Crista iliaca',g:['crest'],a:'뒷다리',r:[['crista','라틴어 · 볏, 능선']],s:'엉덩뼈 날개의 위쪽 테두리. 닭 볏처럼 솟아 있어요.',x:'개·고양이 허리 옆에서 만져지는 촉진 포인트예요.'},
+{id:'tc',c:'b',sp:'hb',ko:'엉덩뼈결절',k2:'관결절',en:'Tuber coxae',la:'Tuber coxae',g:['tc'],a:'뒷다리',r:[['tuber','라틴어 · 혹'],['coxa','엉덩이']],s:'엉덩뼈 날개 바깥 모서리의 혹. 말·소의 "엉덩이 모서리".',x:'소에서는 hook bone이라 부르고, 체형 점수(BCS)를 볼 때 확인해요.'},
+{id:'ischium',c:'b',ko:'궁둥뼈',k2:'좌골',en:'Ischium',la:'Os ischii',g:['ischium','it'],a:'뒷다리',r:[['ischion','그리스어 · 엉덩관절']],s:'볼기뼈 뒤쪽 부분. 앉을 때 닿는 뼈예요.',x:'궁둥신경(ischiadic nerve)도 같은 어근이에요.'},
+{id:'it',c:'b',ko:'궁둥뼈결절',k2:'좌골결절',en:'Ischiatic tuberosity',la:'Tuber ischiadicum',g:['it'],a:'뒷다리',r:[['tuber','라틴어 · 혹'],['ischion','엉덩관절']],s:'궁둥뼈 뒤 끝의 굵은 혹.',x:'넙다리 뒤쪽 근육(햄스트링)이 시작돼요. 소에서는 pin bone.'},
+{id:'pubis',c:'b',ko:'두덩뼈',k2:'치골',en:'Pubis',la:'Os pubis',g:['pubis'],a:'뒷다리',r:[['pubes','라틴어 · 성숙']],s:'볼기뼈 아래 앞부분. 좌우가 만나 골반결합을 이뤄요.',x:'두덩뼈와 궁둥뼈가 폐쇄구멍을 둘러싸요.'},
+{id:'obt',c:'b',ko:'폐쇄구멍',k2:'폐쇄공',en:'Obturator foramen',la:'Foramen obturatum',g:['obt'],a:'뒷다리',r:[['obturare','라틴어 · 막다'],['foramen','라틴어 · 구멍']],s:'"막힌 구멍". 실제로 막과 근육이 덮고 있어요.',x:'두덩뼈와 궁둥뼈 사이의 큰 구멍. 폐쇄신경이 지나가요.'},
+{id:'femur',c:'b',ko:'넙다리뼈',k2:'대퇴골',en:'Femur',la:'Os femoris',g:['femur','gt'],a:'뒷다리',r:[['femur','라틴어 · 넓적다리']],s:'몸에서 가장 길고 튼튼한 긴뼈예요.',x:'위 끝의 머리가 볼기뼈 절구에 들어가 엉덩관절을 이뤄요.'},
+{id:'gt',c:'b',ko:'큰돌기',k2:'대전자',en:'Greater trochanter',la:'Trochanter major',g:['gt'],a:'뒷다리',r:[['trochanter','그리스어 · 달리는 것']],s:'넙다리뼈 위 바깥의 큰 돌기. 달릴 때 쓰는 볼기근이 붙어요.',x:'몸 밖에서 만져져 엉덩관절 위치를 찾는 기준이 돼요.'},
+{id:'patella',c:'b',ko:'무릎뼈',k2:'슬개골',en:'Patella',la:'Patella',g:['patella'],a:'뒷다리',r:[['patina','라틴어 · 얕은 접시'],['-ella','작은 것']],s:'"작은 접시". 무릎 앞의 납작한 뼈예요.',x:'몸에서 가장 큰 종자뼈. 소형견은 무릎뼈 탈구가 흔해요.'},
+{id:'tibia',c:'b',ko:'정강뼈',k2:'경골',en:'Tibia',la:'Tibia',g:['tibia'],a:'뒷다리',r:[['tibia','라틴어 · 정강이, 피리']],s:'옛날 정강뼈로 피리를 만들어 "피리"라는 뜻도 있어요.',x:'뒷다리 아래쪽에서 체중을 받는 굵은 뼈.'},
+{id:'fibula',c:'b',ko:'종아리뼈',k2:'비골',en:'Fibula',la:'Fibula',g:['fibula'],a:'뒷다리',r:[['fibula','라틴어 · 브로치 핀']],s:'정강뼈 옆에 꽂힌 브로치 핀처럼 가늘어요.',x:'개·고양이는 정강뼈 전체 길이를 따라 있어요.',xs:{h:'말은 위쪽 일부만 남아 있어요.',b:'소는 위 끝 흔적과 아래쪽 복사뼈(malleolar bone)만 남아요.'}},
+{id:'tarsus',c:'b',ko:'뒷발목뼈',k2:'족근골',en:'Tarsal bones',la:'Ossa tarsi',g:['tarsus','calc'],a:'뒷다리',n:{d:'7',c:'7',h:'6',b:'5'},r:[['tarsos','그리스어 · 평평한 틀, 발바닥']],s:'발목의 작은 뼈 묶음. 이 관절 부위를 "비절(hock)"이라 해요.',x:'가장 큰 것이 발꿈치뼈와 목말뼈예요.'},
+{id:'calc',c:'b',ko:'발꿈치뼈',k2:'종골',en:'Calcaneus',la:'Calcaneus',g:['calc'],a:'뒷다리',r:[['calx','라틴어 · 발꿈치']],s:'비절 뒤로 튀어나온 발꿈치뼈융기가 보여요.',x:'발꿈치뼈융기에 아킬레스힘줄(온힘줄)이 붙어요.'},
+{id:'mt',c:'b',ko:'뒷발허리뼈',k2:'중족골',en:'Metatarsal bones',la:'Ossa metatarsalia',g:['mt','mtsplint'],a:'뒷다리',n:{d:'4 (+흔적 1번)',c:'4',h:'3 (2·3·4번)',b:'3·4번 융합'},r:[['meta','그리스어 · ~ 다음'],['tarsos','발목']],s:'"발목 다음 뼈". 사람에서는 발허리뼈예요.',x:'앞발허리뼈와 짝지어 외우면 쉬워요.'},
+/* joints */
+{id:'j-ao',c:'j',ko:'고리뒤통수관절',k2:'환추후두관절',en:'Atlanto-occipital joint',la:'Articulatio atlantooccipitalis',g:['j-ao'],a:'머리–목',r:[['atlas','그리스 신화 · 하늘을 떠받친 거인'],['occiput','라틴어 · 뒤통수']],s:'첫 목뼈(고리뼈)와 뒤통수뼈 사이. "예" 하고 끄덕이는 관절.',x:'"아니오" 하고 고개 젓는 건 고리뼈–중쇠뼈 관절이에요.'},
+{id:'j-sh',c:'j',ko:'어깨관절',k2:'견관절',en:'Shoulder joint (scapulohumeral)',la:'Articulatio humeri',g:['j-sh'],a:'앞다리',r:[['scapula','어깨뼈'],['humerus','위팔뼈']],s:'어깨뼈와 위팔뼈 사이의 절구관절.',x:'인대보다 주위 근육이 관절을 붙잡아줘요.'},
+{id:'j-el',c:'j',ko:'팔꿉관절',k2:'주관절',en:'Elbow joint (humeroradioulnar)',la:'Articulatio cubiti',g:['j-el'],a:'앞다리',r:[['cubitus','라틴어 · 팔꿈치 (cubare 기대다)']],s:'위팔뼈·노뼈·자뼈 세 뼈가 만나는 관절.',x:'대형견 팔꿈치 이형성증이 생기는 곳이에요.'},
+{id:'j-ca',c:'j',ko:'앞발목관절',k2:'완관절',en:'Carpal joint',la:'Articulatio carpi',g:['j-ca'],a:'앞다리',r:[['karpos','그리스어 · 손목']],s:'아래팔뼈–앞발목뼈–앞발허리뼈 사이의 복합관절.',x:'사람의 손목관절에 해당해요.',xs:{h:'말에서는 "무릎(knee)"이라 불러요.',b:'소에서도 "무릎(knee)"이라 불러요.'}},
+{id:'j-mcp',c:'j',ko:'앞발허리발가락관절',k2:'중수지관절',en:'Metacarpophalangeal joint',la:'Articulatio metacarpophalangea',g:['j-mcp'],a:'앞다리',r:[['meta + karpos','손목 다음 뼈'],['phalanx','발가락뼈']],s:'앞발허리뼈와 첫마디뼈 사이.',x:'뒤쪽에 몸쪽종자뼈가 있어요.',xs:{h:'말에서는 "구절(fetlock joint)".',b:'소에서도 "구절(fetlock)"이라 해요.'}},
+{id:'j-pip',c:'j',ko:'몸쪽발가락뼈사이관절',k2:'근위지간관절',en:'Proximal interphalangeal joint',la:'Articulatio interphalangea proximalis',g:['j-pip'],a:'발끝',r:[['inter','라틴어 · 사이'],['proximus','가까운']],s:'첫마디뼈와 중간마디뼈 사이.',x:'앞·뒷다리 모두에 있어요.',xs:{h:'말에서는 "계관절(pastern joint)".',b:'소에서는 pastern joint.'}},
+{id:'j-dip',c:'j',ko:'먼쪽발가락뼈사이관절',k2:'원위지간관절',en:'Distal interphalangeal joint',la:'Articulatio interphalangea distalis',g:['j-dip'],a:'발끝',r:[['inter','라틴어 · 사이'],['distare','떨어져 있다']],s:'중간마디뼈와 끝마디뼈 사이.',x:'개·고양이 발톱 제거(단지술)는 이 관절에서 하는 수술이에요.',xs:{h:'말에서는 발굽 속 "제관절(coffin joint)".',b:'소에서는 coffin joint.'}},
+{id:'j-ls',c:'j',ko:'허리엉치관절',k2:'요천관절',en:'Lumbosacral joint',la:'Articulatio lumbosacralis',g:['j-ls'],a:'척주',n:{d:'L7–S1',c:'L7–S1',h:'L6–S1',b:'L6–S1'},r:[['lumbus','허리'],['sacrum','엉치뼈']],s:'마지막 허리뼈와 엉치뼈 사이.',x:'개의 허리엉치 협착(마미증후군)이 생기는 곳이에요.'},
+{id:'j-hip',c:'j',ko:'엉덩관절',k2:'고관절',en:'Hip joint (coxofemoral)',la:'Articulatio coxae',g:['j-hip'],a:'뒷다리',r:[['coxa','엉덩이'],['femur','넓적다리']],s:'볼기뼈 절구(acetabulum)에 넙다리뼈머리가 들어간 절구관절.',x:'대형견 고관절 이형성증의 그 관절.'},
+{id:'j-st',c:'j',ko:'무릎관절',k2:'슬관절',en:'Stifle joint (femorotibial)',la:'Articulatio genus',g:['j-st'],a:'뒷다리',r:[['genu','라틴어 · 무릎']],s:'넙다리뼈·정강뼈·무릎뼈가 만나는 관절. 동물에선 stifle.',x:'개의 앞십자인대 파열이 흔한 관절이에요.'},
+{id:'j-hk',c:'j',ko:'뒷발목관절',k2:'족근관절',en:'Tarsal joint (hock)',la:'Articulatio tarsi',g:['j-hk'],a:'뒷다리',r:[['tarsos','그리스어 · 발바닥']],s:'정강뼈와 뒷발목뼈들 사이. 동물에선 "비절(hock)".',x:'발꿈치뼈융기가 뒤로 튀어나와 비절 끝(point of hock)을 이뤄요.'},
+{id:'j-mtp',c:'j',ko:'뒷발허리발가락관절',k2:'중족지관절',en:'Metatarsophalangeal joint',la:'Articulatio metatarsophalangea',g:['j-mtp'],a:'뒷다리',r:[['meta + tarsos','발목 다음 뼈'],['phalanx','발가락뼈']],s:'뒷발허리뼈와 첫마디뼈 사이.',x:'앞다리의 앞발허리발가락관절과 짝이에요.',xs:{h:'말에서는 뒷다리 "구절(fetlock)".'}},
+{id:'j-cc',c:'j',ko:'갈비연골결합',k2:'늑연골결합',en:'Costochondral junction',la:'Articulationes costochondrales',g:['j-cc'],a:'가슴',r:[['costa','갈비'],['chondros','그리스어 · 연골']],s:'갈비뼈의 뼈 부분과 갈비연골이 만나는 곳.',x:'구루병에서 이 부위가 염주처럼 부어요(rachitic rosary).'}
+];
+T.forEach(t=>t.sp=t.sp||'dchb');
+const TB=Object.fromEntries(T.map(t=>[t.id,t]));
+
+/* ================= drawing ================= */
+const f=n=>(+n).toFixed(1);
+const V=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const ad=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const nm=v=>{const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l]};
+const mul=(v,k)=>[v[0]*k,v[1]*k];
+function bez(p,t){const u=1-t;return [u*u*u*p[0]+3*u*u*t*p[2]+3*u*t*t*p[4]+t*t*t*p[6],u*u*u*p[1]+3*u*u*t*p[3]+3*u*t*t*p[5]+t*t*t*p[7]]}
+const L=(a,b,w)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke-width="${f(w)}"/>`;
+const C=(p,r,k='')=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(r)}" ${k}/>`;
+const LB=(a,b,w)=>L(a,b,w)+C(a,w*.72)+C(b,w*.66);
+const G=(id,s)=>`<g class="b" data-b="${id}">${s}</g>`;
+const R=(p,w,h,ang=0)=>`<rect x="${f(p[0]-w/2)}" y="${f(p[1]-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(Math.min(w,h)*.3)}" transform="rotate(${f(ang)} ${f(p[0])} ${f(p[1])})"/>`;
+function foot(p,F,sfx,g){
+  const w=p.w,o={};let gp1='',gp2='',gp3='',gs='',gd='';
+  if(p.foot==='paw'){const d=nm([-1,.42]),a=ad(F,mul(d,10)),b=ad(a,mul(d,7));
+    gp1=LB(F,a,w*.42);gp2=LB(a,b,w*.38);gp3=`<path d="M${f(b[0])} ${f(b[1]-3)}L${f(b[0]-12)} ${f(g-1)}L${f(b[0]+2)} ${f(b[1]+3)}Z"/>`;
+    gs=C(ad(F,[5,-2]),2.6)+C(ad(F,[7,1]),2.3);o.pip=a;o.dip=b;}
+  else{const d=nm([-.36,1]),k=p.foot==='cloven',l1=k?11:13,l2=k?6:6,a=ad(F,mul(d,l1)),b=ad(a,mul(d,l2));
+    const dig=(dx,op)=>{const A=ad(a,[dx,0]),B=ad(b,[dx,0]),FF=ad(F,[dx,0]);
+      return [`<g opacity="${op}">${LB(FF,A,w*.5)}</g>`,`<g opacity="${op}">${LB(A,B,w*.45)}</g>`,`<g opacity="${op}"><path d="M${f(B[0]-4)} ${f(B[1]-1)}L${f(B[0]+5)} ${f(B[1])}L${f(B[0]+4)} ${f(g-1)}L${f(B[0]-(k?9:13))} ${f(g-1)}Z"/></g>`]};
+    const caps=(dx)=>`<path d="M${f(a[0]+dx-3)} ${f(a[1]+2)}L${f(b[0]+dx+8)} ${f(b[1]-3)}L${f(b[0]+dx+7)} ${f(g)}L${f(b[0]+dx-(k?12:17))} ${f(g)}Z" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>`;
+    let hoof=caps(0);if(k)hoof=caps(7)+hoof;o.hoof=hoof;
+    if(k){const s1=dig(7,.55),s0=dig(0,1);gp1=s1[0]+s0[0];gp2=s1[1]+s0[1];gp3=s1[2]+s0[2]}else{const s0=dig(0,1);gp1=s0[0];gp2=s0[1];gp3=s0[2]}
+    gs=C(ad(F,[6,-2]),2.8)+C(ad(F,[7,2]),2.4);gd=C(ad(b,[5,-1]),2.4);o.pip=a;o.dip=b;}
+  o.s=(o.hoof||'')+G('p1'+sfx,gp1)+G('p2'+sfx,gp2)+G('p3'+sfx,gp3)+G(sfx==='f'?'pses':'psesh',gs)+(gd?G(sfx==='f'?'dses':'dsesh',gd):'');
+  return o;
+}
+function draw(k){
+  const p=SP[k],w=p.w,vh=p.vh;let o='';
+  o+=`<line x1="20" y1="${p.g}" x2="800" y2="${p.g}" stroke="#ffffff" stroke-opacity=".3" stroke-width="2"/>`;
+  if(p.nuchal)o+=G('nuchal',`<path class="lig" d="${p.nuchal}"/>`);
+  const th=p.th,tx=i=>th.x0+(th.x1-th.x0)*i/(th.n-1),ty=i=>th.y0+(th.y1-th.y0)*i/(th.n-1);
+  // ribs + cartilage
+  const st=p.st;let rb='',ca='',cc=null,lastC,lastE;
+  for(let i=0;i<th.n;i++){const S=[tx(i),ty(i)+vh/2];
+    if(i<st.sN){const E=V(st.a,st.b,i/(st.sN-1)),D=E[1]-S[1],Cp=[E[0]+.16*D,E[1]-.2*D];
+      rb+=`<path class="ln" stroke-width="${f(w*.36)}" d="M${f(S[0])} ${f(S[1])}C${f(S[0]+.22*D)} ${f(S[1]+.3*D)} ${f(Cp[0]+.12*D)} ${f(Cp[1]-.3*D)} ${f(Cp[0])} ${f(Cp[1])}"/>`;
+      ca+=`<path class="cart" stroke-width="${f(w*.3)}" d="M${f(Cp[0])} ${f(Cp[1])}Q${f(Cp[0]-.05*D)} ${f(E[1]-.02*D)} ${f(E[0])} ${f(E[1])}"/>`;
+      if(i===4)cc=Cp;lastC=Cp;lastE=E;}
+    else{const t=(i-st.sN+1)/(th.n-st.sN),Sl=[tx(th.n-1),ty(th.n-1)+vh/2],Z=[Sl[0]+4,Sl[1]+(lastE[1]-Sl[1])*.5],A=V(lastC,Z,t),D=A[1]-S[1];
+      rb+=`<path class="ln" stroke-width="${f(w*.34)}" d="M${f(S[0])} ${f(S[1])}C${f(S[0]+.22*D)} ${f(S[1]+.3*D)} ${f(A[0]+.1*D)} ${f(A[1]-.3*D)} ${f(A[0])} ${f(A[1])}"/>`;
+      if(i<th.n-1)ca+=`<path class="cart" stroke-width="${f(w*.26)}" d="M${f(A[0])} ${f(A[1])}L${f(A[0]-7)} ${f(A[1]+7)}"/>`;}}
+  o+=G('ribs',rb)+G('cart',ca);
+  // sternum
+  let sg='',mn='';const sl=Math.hypot(st.b[0]-st.a[0],st.b[1]-st.a[1])/(st.n-1),sa=Math.atan2(st.b[1]-st.a[1],st.b[0]-st.a[0])*180/Math.PI;
+  for(let j=0;j<st.n;j++){const P=V(st.a,st.b,j/(st.n-1));if(j===0)mn=R(ad(P,[-4,-2]),sl*1.05,8,sa-14);else sg+=R(P,sl*.8,8,sa)}
+  o+=G('sternum',sg)+G('manub',mn)+G('xiph',`<path d="M${f(st.b[0]+7)} ${f(st.b[1]-3)}L${f(st.b[0]+22)} ${f(st.b[1]+2)}L${f(st.b[0]+19)} ${f(st.b[1]+7)}L${f(st.b[0]+6)} ${f(st.b[1]+4)}Z"/>`);
+  // scapula
+  const {A,B,S,E,O,K,F}=p;
+  o+=G('scapula',`<path d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}Q${f(B[0]-4)} ${f((B[1]+S[1])/2)} ${f(S[0]+9)} ${f(S[1]-7)}L${f(S[0]-8)} ${f(S[1]-4)}Q${f(A[0]-3)} ${f((A[1]+S[1])/2)} ${A[0]} ${A[1]}Z"/><path class="ln hole" style="fill:none;stroke:#2638c4" stroke-width="2" d="M${f((A[0]+B[0])/2)} ${f((A[1]+B[1])/2+1)}L${f(S[0]+1)} ${f(S[1]-9)}"/>`);
+  // cervical
+  let cv='';for(let i=0;i<7;i++){const t=(i+.5)/7,P=bez(p.neck,t),P2=bez(p.neck,Math.min(1,t+.02)),an=Math.atan2(P2[1]-P[1],P2[0]-P[0])*180/Math.PI;cv+=R(P,vh*1.35,vh,an)}
+  o+=G('cervical',cv);
+  // thoracic
+  let tv='';const pk=th.n>15?3:1;
+  for(let i=0;i<th.n;i++){const x=tx(i),y=ty(i),pr=i<=pk?.8+.2*i/pk:Math.max(0,1-(i-pk)/(th.n-pk)),h=th.hmin+(th.hmax-th.hmin)*pr,sp=(th.x1-th.x0)/(th.n-1);
+    tv+=R([x,y],sp*.84,vh)+L([x,y-vh/2],[x+h*.28,y-vh/2-h],vh*.24)}
+  o+=G('thoracic',tv);
+  const lu=p.lu;let lv='';for(let i=0;i<lu.n;i++){const x=lu.x0+(lu.x1-lu.x0)*i/(lu.n-1),sp=(lu.x1-lu.x0)/(lu.n-1);lv+=R([x,lu.y],sp*.86,vh+1)+L([x,lu.y-vh/2],[x-3,lu.y-vh/2-th.hmin*1.05],vh*.3)}
+  o+=G('lumbar',lv);
+  const sa2=p.sa,sm=(sa2.x0+sa2.x1)/2;
+  o+=G('sacrum',`<path d="M${sa2.x0} ${f(sa2.y-vh/2)}Q${sm} ${f(sa2.y-vh/2-7)} ${sa2.x1} ${f(sa2.y-vh/2+2)}L${sa2.x1-2} ${f(sa2.y+vh/2)}Q${sm} ${f(sa2.y+vh/2+3)} ${sa2.x0} ${f(sa2.y+vh/2)}Z"/>`);
+  let cd='';for(let i=0;i<p.tail.n;i++){const P=bez(p.tail.cp,(i+.5)/p.tail.n);cd+=C(P,Math.max(1.6,p.tail.r0-i*p.tail.r0*.035))}
+  o+=G('caudal',cd);
+  // pelvis
+  const {T:Tc,H,I,Pu,Ob,St,Hk,Cc,Fh}=p;
+  o+=G('ilium',`<path d="M${f(Tc[0]-10)} ${f(Tc[1]+3)}Q${f(Tc[0]+6)} ${f(Tc[1]-12)} ${f(Tc[0]+26)} ${f(Tc[1]-1)}L${f(H[0]+9)} ${f(H[1]-8)}L${f(H[0]-7)} ${f(H[1]-2)}Z"/>`);
+  if(p.foot==='paw')o+=G('crest',`<path class="ln" stroke-width="3.2" d="M${f(Tc[0]-10)} ${f(Tc[1]+2)}Q${f(Tc[0]+6)} ${f(Tc[1]-14)} ${f(Tc[0]+27)} ${f(Tc[1]-3)}"/>`);
+  else o+=G('tc',C(ad(Tc,[-6,2]),w*.62));
+  o+=G('ischium',`<path d="M${f(H[0]+2)} ${f(H[1]-9)}L${f(I[0]-2)} ${f(I[1]-7)}L${f(I[0]+2)} ${f(I[1]+8)}L${f(H[0]+6)} ${f(H[1]+17)}Z"/>`);
+  o+=G('pubis',`<path d="M${f(H[0]-6)} ${f(H[1]+2)}L${f(Pu[0]-4)} ${f(Pu[1])}L${f(Pu[0]+12)} ${f(Pu[1]-3)}L${f(H[0]+8)} ${f(H[1]+12)}Z"/>`);
+  o+=G('it',C(I,w*.5));
+  o+=G('obt',`<ellipse class="ring" cx="${f(Ob[0])}" cy="${f(Ob[1])}" rx="${f(w*.7)}" ry="${f(w*.42)}"/>`);
+  // fore limb
+  o+=G('humerus',LB(S,E,w)+C(ad(S,[-6,-6]),w*.6));
+  o+=G('radius',LB(ad(E,[-3,8]),ad(K,[0,-5]),w*.7));
+  const U0=ad(O,[0,8]),U1=V(U0,ad(K,[6,-6]),p.ulna);o+=G('ulna',LB(U0,U1,w*.42));
+  o+=G('olec',`<path d="M${f(O[0]-5)} ${f(O[1]+12)}Q${f(O[0]-3)} ${f(O[1]-6)} ${f(O[0]+9)} ${f(O[1]-2)}Q${f(O[0]+10)} ${f(O[1]+12)} ${f(O[0]+2)} ${f(O[1]+16)}Z"/>`);
+  let cr='';const cs=w*.5;for(let i=0;i<3;i++)for(let j=0;j<2;j++)cr+=R([K[0]-cs+i*cs,K[1]-cs/2+j*cs],cs*.95,cs*.85);o+=G('carpus',cr);
+  o+=G('acc',C(ad(K,[w*1.05,-2]),w*.32));
+  const K2=ad(K,[0,cs*1.1]);
+  if(p.foot==='paw'){o+=G('mc',L(K2,F,w*.42)+L(ad(K2,[4,0]),ad(F,[4,1]),w*.34))}
+  else if(p.foot==='hoof'){o+=G('mc',LB(K2,F,w*.58));o+=G('splint',L(ad(K2,[5,3]),ad(V(K2,F,.62),[5,0]),3)+C(ad(V(K2,F,.62),[5,0]),2))}
+  else{o+=G('mc',LB(K2,F,w*.7)+`<line x1="${f(K2[0])}" y1="${f(K2[1]+4)}" x2="${f(F[0])}" y2="${f(F[1]-4)}" stroke-width="1" style="stroke:#2638c4"/>`)}
+  const ff=foot(p,F,'f',p.g);o+=ff.s;
+  // hind limb
+  o+=G('femur',LB(H,St,w));o+=G('gt',C(ad(H,[11,-7]),w*.55));
+  o+=G('patella',`<ellipse cx="${f(St[0]-9)}" cy="${f(St[1]-5)}" rx="${f(w*.36)}" ry="${f(w*.62)}"/>`);
+  const F0=ad(St,[9,6]);o+=G('fibula',LB(F0,V(F0,ad(Hk,[5,-6]),p.fib),3));
+  o+=G('tibia',LB(ad(St,[2,8]),ad(Hk,[-2,-5]),w*.85));
+  let ts='';for(let i=0;i<2;i++)for(let j=0;j<2;j++)ts+=R([Hk[0]-cs/2+i*cs,Hk[1]+j*cs],cs*.95,cs*.85);o+=G('tarsus',ts);
+  o+=G('calc',L(ad(Hk,[2,0]),Cc,w*.5)+C(Cc,w*.38));
+  const H2=ad(Hk,[0,cs*1.6]);
+  if(p.foot==='paw')o+=G('mt',L(H2,Fh,w*.42)+L(ad(H2,[4,0]),ad(Fh,[4,1]),w*.34));
+  else if(p.foot==='hoof'){o+=G('mt',LB(H2,Fh,w*.58));o+=G('mtsplint',L(ad(H2,[5,3]),ad(V(H2,Fh,.62),[5,0]),3)+C(ad(V(H2,Fh,.62),[5,0]),2))}
+  else o+=G('mt',LB(H2,Fh,w*.7)+`<line x1="${f(H2[0])}" y1="${f(H2[1]+4)}" x2="${f(Fh[0])}" y2="${f(Fh[1]-4)}" stroke-width="1" style="stroke:#2638c4"/>`);
+  const fh=foot(p,Fh,'h',p.g);o+=fh.s;
+  // skull
+  o+=G('skull',`<path d="${p.skull}"/>`);
+  o+=G('maxilla',`<path d="${p.maxilla}"/>`);
+  o+=G('mandible',`<path d="${p.mandible}"/>`);
+  o+=G('ramus',`<path d="${p.ramus}"/><path class="ln" style="stroke:#2638c4" stroke-width="1.2" d="${p.ramus}"/>`);
+  o+=G('orbit',C(p.orbit,p.orbit[2])+C(p.orbit,p.orbit[2]*.72,'class="hole"'));
+  o+=G('zyg',`<path class="ln" stroke-width="5" d="${p.zyg}"/>`);
+  // joints
+  const J=(id,pts,r=8)=>G(id,pts.map(q=>`<circle class="jr" cx="${f(q[0])}" cy="${f(q[1])}" r="${r}"/>`).join(''));
+  o+=J('j-ao',[p.ao])+J('j-sh',[S],10)+J('j-el',[E],9)+J('j-ca',[K])+J('j-mcp',[F],7)+J('j-pip',[ff.pip,fh.pip],5.5)+J('j-dip',[ff.dip,fh.dip],5.5)
+    +J('j-ls',[[(lu.x1+sa2.x0)/2,lu.y]],7)+J('j-hip',[H],10)+J('j-st',[St],9)+J('j-hk',[Hk],9)+J('j-mtp',[Fh],7)+J('j-cc',[cc],6);
+  return o;
+}
+/* measure every group once per species, add tap targets */
+const NS='http://www.w3.org/2000/svg',BB={},SVG={};
+{const m=document.createElementNS(NS,'svg');m.setAttribute('width',820);m.setAttribute('height',500);m.setAttribute('viewBox','0 0 820 500');m.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden';document.body.append(m);
+ for(const k of SPK){m.innerHTML=draw(k);BB[k]={};m.querySelectorAll('.b').forEach(g=>{const b=g.getBBox();BB[k][g.dataset.b]=b;
+   if(Math.max(b.width,b.height)<26)g.insertAdjacentHTML('beforeend',`<circle class="hit" cx="${f(b.x+b.width/2)}" cy="${f(b.y+b.height/2)}" r="13"/>`)});
+   SVG[k]=m.innerHTML}
+ m.remove()}
+function focusOf(k,gs){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;gs.forEach(g=>{const b=BB[k][g];if(!b)return;x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)});
+  if(x0>x1)return [410,250,1];const z=Math.max(1.1,Math.min(4.2,Math.min(820/(x1-x0+130),500/(y1-y0+100))));return [(x0+x1)/2,(y0+y1)/2,z]}
+function mkSvg(k){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 820 500');s.innerHTML=SVG[k];s.dataset.k=k;
+  const v={x:0,y:0,w:820,h:500,a:null};const set=()=>s.setAttribute('viewBox',`${f(v.x)} ${f(v.y)} ${f(v.w)} ${f(v.h)}`);
+  s.go=(cx,cy,z,inst)=>{let w=820/z,h=500/z,x=Math.max(-40,Math.min(860-w,cx-w/2)),y=Math.max(-20,Math.min(520-h,cy-h/2));const tg={x,y,w,h},fr={x:v.x,y:v.y,w:v.w,h:v.h};
+    if(v.a)cancelAnimationFrame(v.a);const D=inst||matchMedia('(prefers-reduced-motion: reduce)').matches?1:850,t0=performance.now();
+    const step=n=>{let q=Math.min(1,(n-t0)/D);q=q<.5?4*q*q*q:1-(-2*q+2)**3/2;for(const kk in tg)v[kk]=fr[kk]+(tg[kk]-fr[kk])*q;set();if(q<1)v.a=requestAnimationFrame(step)};v.a=requestAnimationFrame(step)};
+  s.setK=nk=>{if(s.dataset.k===nk)return;s.dataset.k=nk;s.innerHTML=SVG[nk]};
+  s.mark=(ids,cls)=>s.querySelectorAll('.b').forEach(g=>g.classList.toggle(cls,ids.includes(g.dataset.b)));
+  s.clear=()=>{['on','good','bad'].forEach(c=>s.mark([],c));s.classList.remove('focus')};
+  return s}
+
+/* ================= state ================= */
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(SYNCED.includes(k))window.OSTEO.dirty();return true}catch(e){return false}}};
+const SYNCED=['osteo.v2','osteo.cfg','osteo.exams'];
+let S=ls.get('osteo.v2',{}),P=ls.get('osteo.ph',{}),CFG=ls.get('osteo.cfg',{sp:['d'],cat:['b','j'],nq:20});
+const save=()=>ls.set('osteo.v2',S),saveCfg=()=>ls.set('osteo.cfg',CFG);
+/* ---- bridge for auth.js (Firebase Google login + Firestore sync). Without auth.js the app runs locally. ---- */
+window.OSTEO=Object.assign(window.OSTEO||{},{user:null,enabled:false,dirty(){if(window.OSTEO.push)window.OSTEO.push()},
+  snapshot:()=>({S,CFG,exams:ls.get('osteo.exams',[])}),
+  merge(r){if(!r)return;const L=S;for(const k in (r.S||{})){const a=L[k],b=r.S[k];if(!a||b.d>a.d||(b.d===a.d&&b.b>a.b))L[k]=b}
+    if(r.CFG&&r.CFG.sp)CFG=r.CFG;const ex=[...(r.exams||[]),...ls.get('osteo.exams',[])],seen=new Set();
+    try{localStorage.setItem('osteo.v2',JSON.stringify(S));localStorage.setItem('osteo.cfg',JSON.stringify(CFG));localStorage.setItem('osteo.exams',JSON.stringify(ex.filter(e=>!seen.has(e.d)&&seen.add(e.d)).sort((a,b)=>b.d-a.d).slice(0,20)))}catch(e){}
+    deck=null;if(document.querySelector('.hero'))home()},
+  setUser(u){window.OSTEO.user=u;const el=document.getElementById('auth');if(el)renderAuth()}});
+function renderAuth(){const el=document.getElementById('auth');if(!el)return;const O=window.OSTEO;
+  if(!O.enabled){el.innerHTML='<span>개 · 고양이 · 말 · 소</span>';return}
+  if(O.user){el.innerHTML=`<span class="who">${O.user.photo?`<img src="${esc(O.user.photo)}" alt="">`:''}${esc(O.user.name||'로그인됨')} · 기록 동기화 중</span><button class="lg" id="lo">로그아웃</button>`;document.getElementById('lo').onclick=()=>O.signOut()}
+  else{el.innerHTML=`<span>로그인하면 기록이 기기 간에 이어져요</span><button class="lg" id="li">구글 로그인</button>`;document.getElementById('li').onclick=()=>O.signIn()}}
+const key=(k,t)=>k+':'+t.id,st=it=>S[key(it.k,it.t)]||(S[key(it.k,it.t)]={b:0,d:0});
+const BOXC=['transparent','#d3d8f6','#a3aeee','#7383e2','#4659d4','#2638c4'],BN=['새 카드','1단계','2단계','3단계','4단계','완료'],IV=[0,0,1,3,7,14];
+const items=()=>{const o=[];CFG.sp.forEach(k=>T.forEach(t=>{if(t.sp.includes(k)&&CFG.cat.includes(t.c))o.push({k,t})}));return o};
+const pct=()=>{const it=items();if(!it.length)return 0;return Math.round(it.reduce((a,x)=>a+st(x).b,0)/(it.length*5)*100)};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const spName=()=>CFG.sp.length===4?'전체 동물':CFG.sp.map(k=>SP[k].name).join(' · ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastV='',newV=true;const vw=n=>{newV=n!==lastV;lastV=n;return 'view'+(newV?' anim':'')};
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+const ICON={back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ next:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2.5" transform="rotate(9 14 11)"/><rect x="4" y="5" width="12" height="16" rx="2.5"/><path d="M7.5 13c1-2 2.5-2 3.5-1s2.5 1 3-1" stroke-linecap="round"/></svg>',
+ tap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>',
+ exam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10l1.5 1.5 3-3M8.5 16h7"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>'};
+const topbar=t=>`<div class="top"><button class="back" id="bk" aria-label="뒤로">${ICON.back}</button><div class="meta">${esc(t)}</div></div>`;
+
+/* ================= home ================= */
+function home(){
+  nav('h');const it=items(),p=pct();
+  app.innerHTML=`<div class="${vw('h')}">
+  <section class="hero"><p class="hi" id="auth"></p>
+   <h1>뼈 이름은<br>그림으로<span class="hand">외우자!</span></h1>
+   <div class="sk" id="mini"></div>
+   <div class="row"><div class="pr"><b>${p}%</b>학습 진도 · ${esc(spName())} 카드 ${it.length}장<div class="track"><i style="width:${p}%"></i></div></div>
+   <button class="go" id="go" aria-label="이어서 학습하기">${ICON.next}</button></div></section>
+  <div class="lbl" style="margin-top:26px">동물 고르기 <span>여러 개 선택 가능</span></div>
+  <div class="chips" id="spc"><button class="chip" data-s="all" aria-pressed="${CFG.sp.length===4}">전체</button>${SPK.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${CFG.sp.length<4&&CFG.sp.includes(k)}">${SP[k].name}</button>`).join('')}</div>
+  <div class="lbl">범위</div>
+  <div class="chips" id="cac"><button class="chip" data-c="b" aria-pressed="${CFG.cat.includes('b')}">뼈 ${T.filter(t=>t.c==='b').length}</button><button class="chip" data-c="j" aria-pressed="${CFG.cat.includes('j')}">관절 ${T.filter(t=>t.c==='j').length}</button></div>
+  <h2 style="margin:30px 0 12px">오늘은 어떻게<br>공부할까요</h2>
+  <div class="rail">
+   <button class="mode" id="m-card"><div><h3>카드 학습<span class="hand">넘기며 외우기</span></h3></div><div class="doodle">${ICON.card}</div><p>빛나는 뼈를 보고 이름 떠올리기. 간격반복 5단계.</p><div class="foot">시작 ${ICON.next}</div></button>
+   <button class="mode solid" id="m-exam"><div><h3>시험 보기<span class="hand">${CFG.nq}문제</span></h3></div><div class="doodle">${ICON.exam}</div><p>객관식 · 위치 찾기 · 개수 문제, 끝나면 채점.</p><div class="foot">시작 ${ICON.next}</div></button>
+   <button class="mode" id="m-quiz"><div><h3>그림 퀴즈<span class="hand">눌러서 맞히기</span></h3></div><div class="doodle">${ICON.tap}</div><p>이름을 보고 그림에서 위치를 직접 고르기.</p><div class="foot">시작 ${ICON.next}</div></button>
+   <button class="mode" id="m-list"><div><h3>용어 목록<span class="hand">한눈에</span></h3></div><div class="doodle">${ICON.list}</div><p>${T.length}개 용어, 라틴어와 어근, 동물별 차이.</p><div class="foot">보기 ${ICON.next}</div></button>
+  </div>
+  <footer>골격 그림은 이 앱을 위해 직접 그린 도식이라 실제 비율과 다를 수 있어요. 수업 슬라이드나 실습 표본 사진은 카드 뒷면 "내 사진 추가"로 붙이면 이 기기에만 저장돼요. 용어는 수의해부학 한글 용어와 NAV 라틴어 표기를 따랐어요.</footer></div>`;
+  renderAuth();const ms=mkSvg(CFG.sp[0]);$('#mini').append(ms);ms.go(410,250,1,true);
+  $('#spc').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const s=b.dataset.s;
+    if(s==='all')CFG.sp=[...SPK];else{let a=CFG.sp.length===4?[]:[...CFG.sp];a=a.includes(s)?a.filter(x=>x!==s):[...a,s];CFG.sp=a.length?SPK.filter(k=>a.includes(k)):[s]}saveCfg();deck=null;home()};
+  $('#cac').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;let a=CFG.cat.includes(c)?CFG.cat.filter(x=>x!==c):[...CFG.cat,c];CFG.cat=a.length?a:[c];saveCfg();deck=null;home()};
+  $('#go').onclick=$('#m-card').onclick=()=>cards();$('#m-quiz').onclick=()=>quiz();$('#m-exam').onclick=()=>examSetup();$('#m-list').onclick=()=>list();
+  newV&&scrollTo(0,0);
+}
+const TABS=[['h','홈','home',()=>home()],['c','카드','card',()=>cards()],['q','퀴즈','tap',()=>quiz()],['x','시험','exam',()=>examSetup()],['l','목록','list',()=>list()]];
+const tb=document.createElement('nav');tb.className='tabbar';tb.innerHTML=TABS.map(([id,n,ic])=>`<button data-t="${id}" aria-label="${n}">${ICON[ic]}<span>${n}</span></button>`).join('');document.body.append(tb);
+tb.onclick=e=>{const b=e.target.closest('button');if(b)TABS.find(t=>t[0]===b.dataset.t)[3]()};
+function nav(id){tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===id))}
+
+/* ================= cards ================= */
+let deck=null,cur=null,flipped=false,busy=false,sk=null;
+function build(){const now=Date.now(),it=items();const due=shuf(it.filter(x=>{const s=st(x);return s.b>0&&s.b<5&&s.d<=now})),nw=shuf(it.filter(x=>st(x).b===0));deck=[...due,...nw];if(!deck.length)deck=shuf(it.filter(x=>st(x).b<5))}
+function cards(){nav('c');
+  if(!deck)build();
+  app.innerHTML=`<div class="${vw('c')}">${topbar('카드 학습 · '+spName())}
+  <div class="stage"><div class="ghostc gc2"></div><div class="ghostc gc1"></div>
+  <article class="card" id="card"><div class="slab" id="slab"><span class="tagl" id="tl"></span><span class="tagl tagr" id="tr"></span><img class="myph" id="myph" alt="내가 추가한 사진" hidden></div>
+   <div class="flip"><div class="inner" id="inner"><div class="face front" id="front"></div><div class="face bface" id="backf"></div></div></div></article></div>
+  <div class="rate" id="rate" aria-disabled="true"><button class="r0" data-r="0">몰랐어<small>곧 다시</small></button><button class="r1" data-r="1">헷갈려<small>조금 뒤에</small></button><button class="r2" data-r="2">알았어<small>다음 상자로</small></button></div>
+  <p class="keys">카드를 누르면 뒤집혀요 · 뒤집은 뒤 왼쪽으로 밀면 몰랐어, 오른쪽은 알았어 · 키보드 Space ← ↓ →</p></div>`;
+  $('#bk').onclick=home;
+  sk=mkSvg(deck[0]?deck[0].k:CFG.sp[0]);$('#slab').prepend(sk);
+  render(true);
+  const card=$('#card');
+  card.addEventListener('click',e=>{if(drag.moved)return;if(e.target.id==='myph'){e.target.classList.toggle('big');return}if(e.target.closest('.tools'))return;flip()});
+  app.querySelectorAll('#rate button').forEach(b=>b.onclick=()=>rate(+b.dataset.r));
+  card.addEventListener('pointerdown',e=>{if(busy||e.target.closest('.tools'))return;drag.on=true;drag.moved=false;drag.x=e.clientX;card.classList.add('noanim')});
+  newV&&scrollTo(0,0);
+}
+const drag={x:0,on:false,moved:false};
+addEventListener('pointermove',e=>{if(!drag.on)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>8)drag.moved=true;const c=$('#card');if(c&&drag.moved&&flipped)c.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
+addEventListener('pointerup',e=>{if(!drag.on)return;drag.on=false;const c=$('#card');if(!c)return;c.classList.remove('noanim');const dx=e.clientX-drag.x;if(drag.moved&&flipped&&Math.abs(dx)>90)rate(dx<0?0:2);else c.style.transform='';setTimeout(()=>drag.moved=false,0)});
+addEventListener('keydown',e=>{if(!$('#card'))return;if(e.key===' '){e.preventDefault();flip()}else if(e.key==='ArrowLeft')rate(0);else if(e.key==='ArrowDown')rate(1);else if(e.key==='ArrowRight')rate(2)});
+function render(first){
+  if(!deck.length){cur=null;sk.clear();sk.go(410,250,1);$('#tl').textContent='완료';$('#tr').textContent='';
+    $('#front').innerHTML=`<div class="q">오늘 복습 끝!</div><div class="hint">상자 단계에 따라 1·3·7·14일 뒤에 다시 나와요.</div><div><button class="pill dark" id="again" style="margin-top:12px">전체 다시 섞기</button></div>`;
+    $('#inner').classList.remove('on');$('#rate').setAttribute('aria-disabled','true');$('#myph').hidden=true;$('#again').onclick=e=>{e.stopPropagation();deck=shuf(items());render()};return}
+  cur=deck[0];const t=cur.t,k=cur.k;flipped=false;$('#inner').classList.remove('on');$('#rate').setAttribute('aria-disabled','true');
+  const sw=sk.dataset.k!==k;if(sw){sk.style.opacity=0;setTimeout(()=>{sk.setK(k);show();sk.style.opacity=1},first?0:200)}else show();
+  function show(){sk.clear();sk.classList.add('focus');sk.classList.toggle('joints',t.c==='j');sk.mark(t.g,'on');sk.go(...focusOf(k,t.g),first&&!sw)}
+  $('#tl').textContent=SP[k].name;$('#tr').textContent=`남은 ${deck.length} · ${BN[st(cur).b]}`;
+  $('#front').innerHTML=`<div class="q">빛나는 ${t.c==='j'?'관절':'부위'}의 이름은?</div><div class="hint">${esc(SP[k].name)} · ${esc(t.a)}${t.n&&t.n[k]?' · '+esc(t.n[k]):''}</div><div class="tap">눌러서 뒤집기</div>`;
+  const cmp=t.n?`<div class="cmp">${SPK.filter(x=>t.n[x]&&t.sp.includes(x)).map(x=>`<span class="${x===k?'me':''}">${SP[x].name} ${esc(t.n[x])}</span>`).join('')}</div>`:'';
+  $('#backf').innerHTML=`<div class="ko">${esc(t.ko)}<small>${esc(t.k2)}</small></div><div class="la">${esc(t.la)}</div><div class="en">${esc(t.en)}</div>
+   <div class="roots">${t.r.map(([a,b])=>`<div class="root"><b>${esc(a)}</b>${esc(b)}</div>`).join('')}</div>
+   <p class="story">${esc(t.s)}</p><p class="fact">${esc(t.x)}</p>${t.xs&&t.xs[k]?`<p class="fact" style="border-color:var(--ink);color:var(--ink)">${esc(SP[k].name)}: ${esc(t.xs[k])}</p>`:''}${cmp}
+   <div class="tools"><label>내 사진 추가<input type="file" accept="image/*" id="ph" hidden></label>${P[key(k,t)]?'<button id="phx">사진 지우기</button>':''}</div>`;
+  const im=$('#myph');im.classList.remove('big');const ph=P[key(k,t)];if(ph){im.src=ph;im.hidden=false}else im.hidden=true;
+  $('#ph').onchange=e=>addPhoto(e.target.files[0]);
+  if($('#phx'))$('#phx').onclick=()=>{delete P[key(k,t)];ls.set('osteo.ph',P);render();flip()};
+}
+function addPhoto(fl){if(!fl||!cur)return;const img=new Image(),u=URL.createObjectURL(fl);img.onload=()=>{const s=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  P[key(cur.k,cur.t)]=c.toDataURL('image/jpeg',.8);if(!ls.set('osteo.ph',P))$('#tr').textContent='저장 공간 부족: 이번에만 보여요';URL.revokeObjectURL(u);render();flip()};img.src=u}
+function flip(){if(!cur||busy)return;flipped=!flipped;$('#inner').classList.toggle('on',flipped);$('#rate').setAttribute('aria-disabled',flipped?'false':'true')}
+function rate(r){
+  if(!cur||busy)return;if(!flipped){flip();return}
+  busy=true;const s=st(cur),now=Date.now();
+  if(r===0){s.b=1;s.d=now;deck.splice(Math.min(4,deck.length),0,cur)}
+  else if(r===1){s.b=Math.max(1,s.b);s.d=now+864e5*IV[s.b];deck.splice(Math.min(8,deck.length),0,cur)}
+  else{s.b=Math.min(5,s.b+1);s.d=now+864e5*IV[s.b]}
+  deck.shift();save();
+  const card=$('#card');card.style.transform='';card.classList.add(r===0?'out-l':r===2?'out-r':'out-d');
+  setTimeout(()=>{if(!$('#card'))return;card.classList.add('noanim');card.classList.remove('out-l','out-r','out-d');card.classList.add('in');$('#inner').style.transition='none';render();
+    void card.offsetWidth;$('#inner').style.transition='';card.classList.remove('noanim','in');busy=false},420);
+}
+
+/* ================= tap picker: region zoom + snap to nearest + confirm ================= */
+const REG=[['전체',null],['머리·목',['skull','maxilla','mandible','orbit','zyg','cervical','j-ao']],['몸통',['thoracic','lumbar','sacrum','ribs','sternum','xiph']],['앞다리',['scapula','humerus','radius','ulna','olec','carpus','mc']],['뒷다리',['ilium','ischium','pubis','femur','tibia','fibula','tarsus','calc','mt']],['앞발',['carpus','acc','mc','p1f','p2f','p3f','pses']],['뒷발',['tarsus','calc','mt','p1h','p2h','p3h','psesh']],['골반',['ilium','ischium','pubis','obt','femur','sacrum']]];
+const pickHTML=`<div class="zoom" data-z></div><div class="pickbar"><span data-msg>그림을 눌러 고르세요. 작은 부위는 위에서 확대하세요.</span><button class="pill dark" data-ok disabled>이걸로 답하기</button></div>`;
+function picker(root,s,k,cat,onOk){
+  const zm=root.querySelector('[data-z]'),ok=root.querySelector('[data-ok]'),msg=root.querySelector('[data-msg]');let sel=null,done=false;
+  const cand=Object.keys(BB[k]).filter(g=>cat==='j'?g.startsWith('j-'):!g.startsWith('j-'));
+  zm.innerHTML=REG.map(([n,gs],i)=>`<button data-i="${i}" aria-pressed="${i===0}">${n}</button>`).join('');
+  zm.onclick=e=>{const b=e.target.closest('button');if(!b)return;zm.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const gs=REG[+b.dataset.i][1];
+    if(!gs)s.go(410,250,1);else{const fo=focusOf(k,gs.filter(g=>BB[k][g]));s.go(fo[0],fo[1],Math.min(3.2,fo[2]*1.15))}};
+  const choose=g=>{sel=g;s.classList.add('focus');s.mark([g],'pick');ok.disabled=false;msg.textContent='노란색으로 선택됐어요. 맞으면 답하기(또는 한 번 더 누르기), 아니면 다른 곳을 누르세요.'};
+  s.addEventListener('click',e=>{if(done)return;let g=e.target.closest('.b');g=g&&cand.includes(g.dataset.b)?g.dataset.b:null;
+    if(!g){const m=s.getScreenCTM();if(!m)return;const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m.inverse());let best=null,bd=1e9;
+      cand.forEach(c=>{const b=BB[k][c];const dx=Math.max(b.x-q.x,0,q.x-b.x-b.width),dy=Math.max(b.y-q.y,0,q.y-b.y-b.height),d=Math.hypot(dx,dy)+Math.sqrt(b.width*b.height)*.02;if(d<bd){bd=d;best=c}});
+      if(bd<45)g=best}
+    if(!g)return;if(g===sel){done=true;onOk(g);return}choose(g)});
+  ok.onclick=()=>{if(!sel||done)return;done=true;ok.disabled=true;onOk(sel)};
+  return {reset(){sel=null;done=false;ok.disabled=true;s.mark([],'pick');msg.textContent='그림을 눌러 고르세요. 작은 부위는 위에서 확대하세요.';zm.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===0))},msg};
+}
+const nameOf=hit=>{const o=T.find(z=>z.g.length===1&&z.g[0]===hit)||T.find(z=>z.g.includes(hit));return o?o.ko:'다른 부위'};
+
+/* ================= tap quiz (practice) ================= */
+let Q=null;
+function quiz(){nav('q');
+  const pool=shuf(items()).slice(0,10);Q={list:pool,i:0,ok:0,lock:false};
+  app.innerHTML=`<div class="${vw('q')}">${topbar('그림 퀴즈 · '+spName())}<div class="qcard" id="qc"><div class="qhead"><div class="qterm" id="qt"></div><div class="meta" id="qs"></div></div>
+   <div class="slab tapme" id="qslab"><span class="tagl" id="qsp"></span></div><div id="qpk">${pickHTML}</div><div class="fb" id="qfb"></div></div></div>`;
+  $('#bk').onclick=home;Q.svg=mkSvg(pool[0]?pool[0].k:'d');$('#qslab').prepend(Q.svg);
+  qShow();newV&&scrollTo(0,0)}
+function qShow(){if(!$('#qc'))return;const s=Q.svg;s.clear();s.go(410,250,1);if(Q.i>=Q.list.length)$('#qpk').hidden=true;
+  if(Q.i>=Q.list.length){$('#qt').innerHTML=`${Q.list.length}문제 중 ${Q.ok}개 정답`;$('#qs').textContent='';$('#qfb').innerHTML=`${Q.ok>=8?'뼈 위치가 머릿속에 그려지고 있어요.':'틀린 부위는 카드 학습에서 한 번 더 보면 좋아요.'}<div style="margin-top:10px"><button class="pill dark" id="qre">새 문제 10개</button></div>`;$('#qre').onclick=quiz;Q.lock=true;return}
+  const x=Q.list[Q.i];{const ns=mkSvg(x.k);s.replaceWith(ns);Q.svg=ns;}const s2=Q.svg;s2.classList.toggle('joints',x.t.c==='j');Q.pk=picker($('#qpk'),s2,x.k,x.t.c,qTap);$('#qsp').textContent=SP[x.k].name;
+  $('#qt').innerHTML=`${esc(x.t.ko)}<i>${esc(x.t.la)}</i>`;$('#qs').textContent=`${Q.i+1} / ${Q.list.length} · 정답 ${Q.ok}`;$('#qfb').textContent=`그림에서 이 ${x.t.c==='j'?'관절':'부위'}을(를) 눌러보세요.`;Q.lock=false}
+function qTap(hit){if(Q.lock)return;const x=Q.list[Q.i],s=Q.svg;Q.lock=true;s.mark([],'pick');
+  if(x.t.g.includes(hit)){Q.ok++;s.mark(x.t.g,'good');$('#qfb').textContent=`정답! ${x.t.ko} = ${x.t.r[0][0]} (${x.t.r[0][1].split('·').pop().trim()})`;setTimeout(()=>{Q.i++;qShow()},1300)}
+  else{s.mark([hit],'bad');const qc=$('#qc');qc.classList.remove('shake');void qc.offsetWidth;qc.classList.add('shake');
+    $('#qfb').textContent=`그건 ${nameOf(hit)}예요. 정답 위치로 이동할게요.`;
+    setTimeout(()=>{s.mark([],'bad');s.classList.add('focus');s.mark(x.t.g,'on');s.go(...focusOf(x.k,x.t.g))},700);setTimeout(()=>{Q.i++;qShow()},3000)}
+  $('#qs').textContent=`${Q.i+1} / ${Q.list.length} · 정답 ${Q.ok}`}
+
+/* ================= exam ================= */
+let X=null;
+function examSetup(){nav('x');
+  const n=items().length;
+  app.innerHTML=`<div class="${vw('xs')}">${topbar('시험')}<h2>시험 <span class="hand">보기!</span></h2><p class="sub">범위를 고르고 시작하세요. 문제마다 바로 다음으로 넘어가고, 끝나면 한꺼번에 채점해요.</p>
+  <div class="setup"><div class="lbl" style="margin-top:0">동물 <span>여러 개 선택 가능</span></div>
+  <div class="chips" id="xsp"><button class="chip" data-s="all" aria-pressed="${CFG.sp.length===4}">전체</button>${SPK.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${CFG.sp.length<4&&CFG.sp.includes(k)}">${SP[k].name}</button>`).join('')}</div>
+  <div class="lbl">범위</div>
+  <div class="chips" id="xca"><button class="chip" data-c="b" aria-pressed="${CFG.cat.includes('b')}">뼈</button><button class="chip" data-c="j" aria-pressed="${CFG.cat.includes('j')}">관절</button></div>
+  <div class="lbl">문제 수</div><div class="chips" id="nq">${[10,20,30].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${CFG.nq===n}">${n}문제</button>`).join('')}</div>
+  <p style="margin:18px 0 16px;color:var(--muted);font-size:15px">출제 범위: ${esc(spName())} · ${CFG.cat.map(c=>c==='b'?'뼈':'관절').join('+')} · 용어 ${n}개<br>유형: 그림 보고 이름 고르기 · 그림에서 위치 찾기 · 라틴어 · 어근 · 동물별 개수</p>
+  <button class="pill dark" id="start">시작하기</button></div></div>`;
+  $('#bk').onclick=home;
+  $('#nq').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;CFG.nq=+b.dataset.n;saveCfg();examSetup()};
+  $('#xsp').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const s=b.dataset.s;
+    if(s==='all')CFG.sp=[...SPK];else{let a=CFG.sp.length===4?[]:[...CFG.sp];a=a.includes(s)?a.filter(x=>x!==s):[...a,s];CFG.sp=a.length?SPK.filter(k=>a.includes(k)):[s]}saveCfg();deck=null;examSetup()};
+  $('#xca').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;let a=CFG.cat.includes(c)?CFG.cat.filter(x=>x!==c):[...CFG.cat,c];CFG.cat=a.length?a:[c];saveCfg();deck=null;examSetup()};
+  $('#start').onclick=examStart;newV&&scrollTo(0,0)}
+function mkQ(x,pool){
+  const t=x.t,k=x.k,same=pool.filter(y=>y.t.c===t.c&&y.t.id!==t.id&&y.t.ko!==t.ko&&!y.t.g.some(g=>t.g.includes(g))),pick=(arr,n)=>shuf([...new Map(arr.map(a=>[a.t.id,a])).values()]).slice(0,n);
+  const types=['pic','pic','tap','la','root'];if(t.n&&t.n[k]&&new Set(Object.values(t.n)).size>1)types.push('num','num');
+  const ty=types[Math.random()*types.length|0];
+  if(ty==='num'){const vals=shuf([...new Set([...Object.values(t.n),...{13:['18','6','7','5'],'7':['6','5','13']}[t.n[k]]||[]])].filter(v=>v!==t.n[k])).slice(0,3);
+    return {ty,x,q:`${SP[k].name}의 ${t.ko}${t.c==='j'?' 위치':' 개수'}는?`,opts:shuf([t.n[k],...vals]),ans:t.n[k]}}
+  if(ty==='tap')return {ty,x,q:`${SP[k].name} 그림에서 ${t.ko}을(를) 누르세요`,ans:t.id};
+  const ds=pick(same,3);if(ds.length<3)return {ty:'tap',x,q:`${SP[k].name} 그림에서 ${t.ko}을(를) 누르세요`,ans:t.id};
+  if(ty==='la')return {ty,x,q:`"${t.ko}"의 라틴어는?`,opts:shuf([t.la,...ds.map(d=>d.t.la)]),ans:t.la,lat:1};
+  if(ty==='root')return {ty,x,q:`어근 "${t.r[0][0]}" (${t.r[0][1].split('·').pop().trim()})에서 나온 용어는?`,opts:shuf([t.ko,...ds.map(d=>d.t.ko)]),ans:t.ko};
+  return {ty:'pic',x,q:`${SP[k].name} · 주황색으로 표시된 ${t.c==='j'?'관절':'부위'}는?`,opts:shuf([t.ko,...ds.map(d=>d.t.ko)]),ans:t.ko};
+}
+function examStart(){const pool=items();let src=shuf([...pool]);while(src.length<CFG.nq&&pool.length)src=src.concat(shuf([...pool]));
+  X={qs:src.slice(0,CFG.nq).map(x=>mkQ(x,pool)),i:0,ans:[],t0:Date.now()};examQ()}
+function examQ(){
+  if(X.i>=X.qs.length)return examEnd();
+  const q=X.qs[X.i],k=q.x.k,t=q.x.t,el=Math.round((Date.now()-X.t0)/1000);
+  app.innerHTML=`<div class="${vw('xq')}">${topbar(`${X.i+1} / ${X.qs.length} · ${Math.floor(el/60)}분 ${el%60}초`)}<div class="dots">${X.qs.map((_,i)=>`<i class="${i<X.i?'d':i===X.i?'c':''}"></i>`).join('')}</div>
+   <div class="qcard"><div class="qhead"><div class="qterm" style="font-size:24px">${esc(q.q)}</div></div>
+   ${q.ty==='pic'||q.ty==='tap'?`<div class="slab ${q.ty==='tap'?'tapme':''}" id="xs"><span class="tagl">${SP[k].name}</span></div>`:''}
+   ${q.opts?`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${q.lat?`<i>${esc(o)}</i>`:esc(o)}</button>`).join('')}</div>`:pickHTML}</div></div>`;
+  $('#bk').onclick=()=>{X=null;examSetup()};
+  if(q.ty==='pic'||q.ty==='tap'){const s=mkSvg(k);$('#xs').prepend(s);s.classList.toggle('joints',t.c==='j');
+    if(q.ty==='pic'){s.classList.add('focus');s.mark(t.g,'on');s.go(...focusOf(k,t.g))}
+    else picker(app.querySelector('.qcard'),s,k,t.c,hit=>{if(X.lock)return;X.lock=true;answer(t.g.includes(hit),nameOf(hit))})}
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(X.lock)return;X.lock=true;b.classList.add('sel');const v=q.opts[+b.dataset.i];answer(v===q.ans,v)});
+  newV&&scrollTo(0,0)}
+function answer(ok,given){X.ans.push({ok,given});setTimeout(()=>{X.lock=false;X.i++;examQ()},380)}
+function examEnd(){
+  const n=X.qs.length,ok=X.ans.filter(a=>a.ok).length,sc=Math.round(ok/n*100),el=Math.round((Date.now()-X.t0)/1000);
+  const wrong=X.qs.map((q,i)=>({q,a:X.ans[i]})).filter(z=>!z.a.ok);
+  const hist=ls.get('osteo.exams',[]);hist.unshift({d:Date.now(),sc,n,sp:spName()});ls.set('osteo.exams',hist.slice(0,20));
+  app.innerHTML=`<div class="${vw('xr')}">${topbar('시험 결과')}<div class="res"><b style="font-size:18px">${esc(spName())} · ${n}문제</b><div class="big">${sc}<sup>%</sup></div><div class="track"><i style="width:${sc}%"></i></div>
+   <p style="color:var(--muted);margin:12px 0 16px">${ok}개 정답 · ${Math.floor(el/60)}분 ${el%60}초. ${sc>=90?'거의 완벽해요!':sc>=70?'좋아요, 틀린 것만 한 번 더 보면 돼요.':'카드 학습으로 틀린 부위를 먼저 복습해요.'}</p>
+   <div class="chips">${wrong.length?'<button class="pill dark" id="rv">틀린 것 카드로 복습</button>':''}<button class="pill ghost" id="again" style="background:var(--bg)">다시 시험</button></div></div>
+   ${hist.length>1?`<div class="lbl">최근 기록</div><div class="chips">${hist.slice(0,6).map(h=>`<span class="chip" style="cursor:default">${new Date(h.d).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})} · ${h.sc}%</span>`).join('')}</div>`:''}
+   ${wrong.length?`<div class="lbl">틀린 문제 ${wrong.length}</div><div class="rev">${wrong.map(z=>`<div class="rv"><b>${esc(z.q.q)}</b><span class="w">내 답: ${esc(z.a.given)}</span><br><span class="k">정답: ${esc(z.q.x.t.ko)} · ${esc(z.q.x.t.la)}${z.q.ty==='num'?' → '+esc(z.q.ans):''}</span></div>`).join('')}</div>`:''}</div>`;
+  $('#bk').onclick=home;$('#again').onclick=examStart;
+  if($('#rv'))$('#rv').onclick=()=>{deck=[...new Map(wrong.map(z=>[key(z.q.x.k,z.q.x.t),z.q.x])).values()];cards()};newV&&scrollTo(0,0)}
+
+/* ================= list ================= */
+function list(){nav('l');
+  app.innerHTML=`<div class="${vw('l')}">${topbar('용어 목록')}<h2>용어 <span class="hand">${T.length}개</span></h2><input class="search" id="q" placeholder="한국어, 라틴어, 영어로 찾기" autocomplete="off"><div id="tl"></div></div>`;
+  $('#bk').onclick=home;
+  const k0=CFG.sp[0];
+  const drawL=()=>{const v=$('#q').value.trim().toLowerCase();
+    $('#tl').innerHTML=['b','j'].map(c=>{const rows=T.filter(t=>t.c===c&&(!v||[t.ko,t.k2,t.la,t.en].join(' ').toLowerCase().includes(v)));if(!rows.length)return '';
+      return `<div class="lbl">${c==='b'?'뼈와 구조':'관절'} <span>${rows.length}</span></div>`+rows.map(t=>{const k=t.sp.includes(k0)?k0:t.sp[0];
+        return `<button class="term" data-id="${t.id}" data-k="${k}"><span><span class="t1"><span class="lv" style="background:${BOXC[st({k,t}).b]}"></span>${esc(t.ko)}</span> <span class="t2">${esc(t.la)}</span><br><span style="color:var(--muted);font-size:14px">${esc(t.en)} · ${esc(t.r.map(r=>r[0]).join(' + '))}</span></span><span class="sp">${t.sp.length===4?'모든 동물':t.sp.split('').map(x=>SP[x].name).join('·')}</span></button>`}).join('')}).join('')||'<p class="sub">찾는 용어가 없어요.</p>';
+    app.querySelectorAll('.term').forEach(b=>b.onclick=()=>{const t=TB[b.dataset.id],it={k:b.dataset.k,t};if(!deck)build();deck=[it,...deck.filter(x=>key(x.k,x.t)!==key(it.k,t))];cards()})};
+  $('#q').oninput=drawL;drawL();newV&&scrollTo(0,0)}
+
+home();
+if(window.OSTEO.ready)window.OSTEO.ready();
+}
+</script>
+<script src="firebase-config.js"></script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>
