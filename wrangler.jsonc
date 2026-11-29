@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers: public/ 폴더의 정적 파일만 배포 (서버 코드 없음)
+  "name": "bonestudy",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
