@@ -1,11 +1,9 @@
-// Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 에서 복사한 값을 붙여넣으세요.
-// 이 값들은 공개되어도 괜찮은 웹용 설정입니다. 데이터 보호는 firestore.rules 가 담당해요.
-// 비워두면 로그인 없이(이 기기에만 저장) 동작합니다.
+// Firebase 웹 앱 설정 (공개 값이라 저장소에 넣어도 괜찮아요. 보안은 firestore.rules가 담당)
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAFBWP4zXYWTWFWM4k4nTQZLG14mDRCjjg",
+  authDomain: "bonestudy-80dd5.firebaseapp.com",
+  projectId: "bonestudy-80dd5",
+  storageBucket: "bonestudy-80dd5.firebasestorage.app",
+  messagingSenderId: "327335215378",
+  appId: "1:327335215378:web:b5c198d28f5f48162f33cb"
 };
